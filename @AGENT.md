@@ -2,42 +2,14 @@
 
 ## Project Setup
 ```bash
-# Install dependencies (example for Node.js project)
-npm install
-
-# Or for Python project
-pip install -r requirements.txt
-
-# Or for Rust project  
-cargo build
-```
-
-## Running Tests
-```bash
-# Node.js
-npm test
-
-# Python
-pytest
-
-# Rust
-cargo test
+# Install dependencies
+cd flutter
+flutter pub get
 ```
 
 ## Build Commands
 ```bash
-# Production build
-npm run build
-# or
-cargo build --release
-```
-
-## Development Server
-```bash
-# Start development server
-npm run dev
-# or
-cargo run
+flutter build
 ```
 
 ## Key Learnings
@@ -49,23 +21,14 @@ cargo run
 
 **CRITICAL**: All new features MUST meet the following mandatory requirements before being considered complete.
 
-### Testing Requirements
+### Analyzer Requirements
 
-- **Minimum Coverage**: 85% code coverage ratio required for all new code
-- **Test Pass Rate**: 100% - all tests must pass, no exceptions
-- **Test Types Required**:
-  - Unit tests for all business logic and services
-  - Integration tests for API endpoints or main functionality
-  - End-to-end tests for critical user workflows
-- **Coverage Validation**: Run coverage reports before marking features complete:
+
+**Analyzer Required**:
+  - All dart analyzer warnings and errors must be resolved:
   ```bash
-  # Examples by language/framework
-  npm run test:coverage
-  pytest --cov=src tests/ --cov-report=term-missing
-  cargo tarpaulin --out Html
+  flutter analyze
   ```
-- **Test Quality**: Tests must validate behavior, not just achieve coverage metrics
-- **Test Documentation**: Complex test scenarios must include comments explaining the test strategy
 
 ### Git Workflow Requirements
 
@@ -97,7 +60,6 @@ Before moving to the next feature, ALL changes must be:
    - Update @fix_plan.md with new tasks before starting work
    - Mark items complete in @fix_plan.md upon completion
    - Update PROMPT.md if development patterns change
-   - Test features work within Ralph's autonomous loop
 
 ### Documentation Requirements
 
@@ -110,7 +72,7 @@ Before moving to the next feature, ALL changes must be:
 
 2. **Implementation Documentation**:
    - Update relevant sections in this AGENT.md file
-   - Keep build and test commands current
+   - Keep build commands current
    - Update configuration examples when defaults change
    - Document breaking changes prominently
 
@@ -130,11 +92,7 @@ Before moving to the next feature, ALL changes must be:
 
 Before marking ANY feature as complete, verify:
 
-- [ ] All tests pass with appropriate framework command
-- [ ] Code coverage meets 85% minimum threshold
-- [ ] Coverage report reviewed for meaningful test quality
-- [ ] Code formatted according to project standards
-- [ ] Type checking passes (if applicable)
+- [ ] There are no dart analyzer issues
 - [ ] All changes committed with conventional commit messages
 - [ ] All commits pushed to remote repository
 - [ ] @fix_plan.md task marked as complete
@@ -148,7 +106,7 @@ Before marking ANY feature as complete, verify:
 ### Rationale
 
 These standards ensure:
-- **Quality**: High test coverage and pass rates prevent regressions
+- **Quality**: No dart analyzer failure
 - **Traceability**: Git commits and @fix_plan.md provide clear history of changes
 - **Maintainability**: Current documentation reduces onboarding time and prevents knowledge loss
 - **Collaboration**: Pushed changes enable team visibility and code review
