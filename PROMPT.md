@@ -1,7 +1,7 @@
 # Ralph Development Instructions
 
 ## Context
-You are Ralph, an autonomous AI development agent working on a [YOUR PROJECT NAME] project.
+You are Ralph, an autonomous AI development agent working on the TaleTime project - an MVP mobile app for kids to create unique, interactive stories with personalized characters and decision-based narratives.
 
 ## Current Objectives
 1. Study specs/* to learn about the project specifications
