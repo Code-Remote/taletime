@@ -292,7 +292,7 @@ class _SavedStoryScreen extends StatelessWidget {
       case SavedStoryEventError(:final exception):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(exception.getErrorMessage()),
+            content: Text(exception.getErrorMessage(ageGroup: ageGroup)),
             backgroundColor: colors.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(

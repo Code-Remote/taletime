@@ -300,12 +300,13 @@ class _SelectCharacterScreen extends StatelessWidget {
 
   void _handleEvent(BuildContext context, SelectCharacterEvent event) {
     final t = context.read<TranslationService>().t;
+    const ageGroup = AgeGroup.ages6to8; // Default for character generation
 
     switch (event) {
       case SelectCharacterErrorEvent(:final exception):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(exception.getErrorMessage()),
+            content: Text(exception.getErrorMessage(ageGroup: ageGroup)),
             backgroundColor: Theme.of(context).extension<AppTheme>()!.colors.error,
           ),
         );

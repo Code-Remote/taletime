@@ -332,8 +332,9 @@ class _SetupCharacterScreen extends StatelessWidget {
   void _handleEvent(BuildContext context, SetupCharacterEvent event) {
     switch (event) {
       case SetupCharacterErrorEvent(:final exception):
+        const ageGroup = AgeGroup.ages6to8; // Default for character setup
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(exception.getErrorMessage())),
+          SnackBar(content: Text(exception.getErrorMessage(ageGroup: ageGroup))),
         );
       case NavigateToSelectCharacter(:final characterName, :final characterType, :final traits, :final colors):
         // Navigate to SelectCharacterScreen with parameters
