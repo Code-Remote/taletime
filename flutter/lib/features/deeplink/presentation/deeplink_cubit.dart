@@ -46,7 +46,7 @@ class DeeplinkCubit extends Cubit<DeeplinkState> with BlocPresentationMixin<Deep
 
   Future<void> _processDeeplink(DeeplinkEntity deeplink) async {
     try {
-      emit(state.copyWith(isProcessing: true, currentDeeplink: deeplink));
+      safeEmit(state.copyWith(isProcessing: true, currentDeeplink: deeplink));
 
       // Parse the deeplink URL
       final uri = deeplink.uri;
@@ -85,7 +85,7 @@ class DeeplinkCubit extends Cubit<DeeplinkState> with BlocPresentationMixin<Deep
       //   ),
       // );
     } catch (e) {
-      emit(state.copyWith(isProcessing: false, error: e.toString()));
+      safeEmit(state.copyWith(isProcessing: false, error: e.toString()));
     }
   }
 
