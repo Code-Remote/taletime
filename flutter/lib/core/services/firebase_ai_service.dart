@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
@@ -18,11 +20,14 @@ class FirebaseAIService {
 
   late final FirebaseVertexAI _vertexAI;
   late final GenerativeModel _textModel;
-  static const String _nanoBananaModel = 'nanobana'; // Model for character consistency
+  late final ImagenModel _imagenModel;
+  static const String _imagenModelName = 'imagen-3.0-capability-001'; // Imagen model for consistency
+  static const String _vertexLocation = 'us-central1'; // Vertex AI location
 
   // Initialize the service and models
   Future<void> initialize() async {
-    // Get FirebaseVertexAI instance
+    // Get FirebaseVertexAI instance with location
+    final ai = FirebaseAI.vertexAI(location: _vertexLocation);
     _vertexAI = FirebaseVertexAI.instance;
 
     // Initialize text generation model
@@ -52,6 +57,20 @@ class FirebaseAIService {
           HarmBlockThreshold.medium,
         ),
       ],
+    );
+
+    // Initialize Imagen model for image generation with safe settings
+    _imagenModel = ai.imagenModel(
+      model: _imagenModelName,
+      generationConfig: ImagenGenerationConfig(
+        numberOfImages: 1,
+        aspectRatio: ImagenAspectRatio.ratio16x9,
+        imageFormat: ImagenFormat.jpeg(compressionQuality: 85),
+      ),
+      safetySettings: ImagenSafetySettings(
+        ImagenSafetyFilterLevel.blockMediumAndAbove,
+        ImagenPersonFilterLevel.allowAdult,
+      ),
     );
   }
 
@@ -272,7 +291,8 @@ Output only the story text for this page, with no formatting, numbering, or meta
 
   // Future methods for image generation (to be implemented later)
 
-  /// Generate character images using NanoBanana model for consistency
+  /// Generate character images using Imagen model for consistency
+  /// Returns base64 encoded image data that can be stored and used as reference
   Future<Result<String, AppException>> generateCharacterImage({
     required String characterName,
     required CharacterType characterType,
@@ -281,24 +301,104 @@ Output only the story text for this page, with no formatting, numbering, or meta
     required AgeGroup ageGroup,
     required bool isReference,
   }) async {
-    // TODO: Implement with NanoBanana model when image generation is set up
-    return Result.failure(
-      AppException(message: 'Image generation not yet implemented'),
-    );
+    try {
+      final prompt = _buildCharacterImagePrompt(
+        characterName: characterName,
+        characterType: characterType,
+        traits: traits,
+        colors: colors,
+        ageGroup: ageGroup,
+        isReference: isReference,
+      );
+
+      // Generate image using Imagen model
+      final response = await _imagenModel.generateImages(prompt);
+
+      if (response.images.isEmpty) {
+        return Result.failure(
+          AppException(
+            message: response.filteredReason ?? 'No images were generated',
+          ),
+        );
+      }
+
+      // Get the first generated image
+      final imageBytes = response.images.first.bytes;
+
+      // Convert to base64 string for storage
+      final base64Image = _bytesToBase64(imageBytes);
+
+      return Result.success(base64Image);
+    } catch (e) {
+      return Result.failure(
+        AppException(
+          message: 'Character image generation failed: ${e.toString()}',
+        ),
+      );
+    }
   }
 
   /// Generate story scene images maintaining character consistency
+  /// Uses the character reference image to maintain visual consistency across scenes
   Future<Result<String, AppException>> generateStorySceneImage({
-    required String characterReferenceUrl,
-    required String characterDescription,
+    required String characterReferenceBase64,
+    required String characterName,
+    required CharacterType characterType,
     required String sceneDescription,
     required String setting,
     required AgeGroup ageGroup,
   }) async {
-    // TODO: Implement with NanoBanana model for character consistency
-    return Result.failure(
-      AppException(message: 'Scene image generation not yet implemented'),
-    );
+    try {
+      // Convert base64 reference image back to bytes
+      final referenceBytes = _base64ToBytes(characterReferenceBase64);
+
+      // Create subject reference for character consistency
+      final subjectReference = ImagenSubjectReference(
+        image: referenceBytes,
+        referenceId: 1,
+        description: '${characterType.label} character named $characterName',
+        subjectType: _getSubjectType(characterType),
+      );
+
+      // Build the scene prompt with character reference
+      final scenePrompt = _buildSceneImagePrompt(
+        characterName: characterName,
+        sceneDescription: sceneDescription,
+        setting: setting,
+        ageGroup: ageGroup,
+      );
+
+      // Generate image with subject customization for consistency
+      final response = await _imagenModel.editImage(
+        [subjectReference],
+        scenePrompt,
+        config: ImagenEditingConfig(
+          editSteps: 50, // Higher quality for story scenes
+        ),
+      );
+
+      if (response.images.isEmpty) {
+        return Result.failure(
+          AppException(
+            message: response.filteredReason ?? 'No scene images were generated',
+          ),
+        );
+      }
+
+      // Get the first generated image
+      final imageBytes = response.images.first.bytes;
+
+      // Convert to base64 string for storage
+      final base64Image = _bytesToBase64(imageBytes);
+
+      return Result.success(base64Image);
+    } catch (e) {
+      return Result.failure(
+        AppException(
+          message: 'Scene image generation failed: ${e.toString()}',
+        ),
+      );
+    }
   }
 
   /// Generate a story event with choices for decision points
@@ -432,6 +532,138 @@ ICON2: 🌸
       choice2Text: choice2Text,
       choice2Icon: choice2Icon,
     );
+  }
+
+  // Helper methods for image generation
+
+  /// Build prompt for character image generation
+  String _buildCharacterImagePrompt({
+    required String characterName,
+    required CharacterType characterType,
+    required List<String> traits,
+    required List<String> colors,
+    required AgeGroup ageGroup,
+    required bool isReference,
+  }) {
+    final ageRange = _getAgeRangeDescription(ageGroup);
+    final styleGuide = _getImageStyleGuide(ageGroup);
+    final colorList = colors.join(', ');
+    final traitList = traits.join(', ');
+
+    return '''
+Create a friendly ${characterType.label} character named $characterName for a children's story.
+
+Character Details:
+- Name: $characterName
+- Type: ${characterType.label}
+- Personality Traits: $traitList
+- Preferred Colors: $colorList
+
+Style Requirements:
+$styleGuide
+- Cartoon/illustration style suitable for children aged $ageRange
+- Bright, cheerful colors with emphasis on: $colorList
+- Friendly and approachable appearance
+- Clear, simple design that's easy to recognize
+- Full body view, standing or in a welcoming pose
+- White or light neutral background
+- No scary, dark, or threatening elements
+
+${isReference ? 'REFERENCE IMAGE - This exact character design will be used throughout the story. Make it consistent and memorable.' : ''}
+
+Focus on creating a character that children will love and can easily identify in different scenes.
+''';
+  }
+
+  /// Build prompt for scene image generation with character
+  String _buildSceneImagePrompt({
+    required String characterName,
+    required String sceneDescription,
+    required String setting,
+    required AgeGroup ageGroup,
+  }) {
+    final ageRange = _getAgeRangeDescription(ageGroup);
+    final styleGuide = _getImageStyleGuide(ageGroup);
+
+    return '''
+Create a story scene illustration showing $characterName[1] in this situation:
+
+Scene: $sceneDescription
+Setting: $setting
+
+Style Requirements:
+$styleGuide
+- Maintain the EXACT appearance of $characterName[1] from the reference image
+- The character should be clearly visible and recognizable
+- Illustration style suitable for children aged $ageRange
+- Bright, vibrant colors that match the story mood
+- Clear composition with the character as the focal point
+- Background elements should support the scene but not overwhelm
+- Age-appropriate visual complexity
+- Cheerful and engaging atmosphere
+- No scary, violent, or dark elements
+
+The character $characterName[1] must look identical to the reference image while fitting naturally into this scene.
+''';
+  }
+
+  /// Get age-appropriate image style guidelines
+  String _getImageStyleGuide(AgeGroup ageGroup) {
+    return switch (ageGroup) {
+      AgeGroup.young => '''
+- Very simple, rounded shapes and forms
+- Bright primary colors (red, blue, yellow, green)
+- Large, clear features that are easy to see
+- Minimal background details, keep it uncluttered
+- Happy, smiling expressions
+- Similar to picture book illustrations
+- High contrast for easy visibility
+''',
+      AgeGroup.middle => '''
+- More detailed but still cartoon-like
+- Vibrant, varied color palette
+- Expressive characters with personality
+- Interesting but not cluttered backgrounds
+- Adventure-themed visual elements
+- Similar to animated movie style
+- Balanced detail level
+''',
+      AgeGroup.older => '''
+- Detailed illustration style with depth
+- Sophisticated but still cheerful color schemes
+- Dynamic poses and expressive emotions
+- Rich, detailed environments
+- Fantasy/adventure visual elements
+- Similar to graphic novel or manga style
+- Good use of shading and depth
+''',
+    };
+  }
+
+  /// Convert bytes to base64 string with data URL prefix
+  String _bytesToBase64(Uint8List bytes) {
+    final base64String = base64Encode(bytes);
+    return 'data:image/jpeg;base64,$base64String';
+  }
+
+  /// Convert base64 string back to bytes
+  Uint8List _base64ToBytes(String base64String) {
+    // Remove data URL prefix if present
+    final base64Data = base64String.startsWith('data:')
+        ? base64String.split(',').last
+        : base64String;
+
+    return base64Decode(base64Data);
+  }
+
+  /// Map CharacterType to ImagenSubjectReferenceType
+  ImagenSubjectReferenceType _getSubjectType(CharacterType type) {
+    return switch (type) {
+      CharacterType.animal => ImagenSubjectReferenceType.animal,
+      CharacterType.person => ImagenSubjectReferenceType.person,
+      CharacterType.mythical => ImagenSubjectReferenceType.animal, // Closest match
+      CharacterType.robot => ImagenSubjectReferenceType.product, // Closest match for objects
+    };
   }
 }
 

@@ -179,10 +179,28 @@ class StoryRepositoryImpl implements StoryRepository {
     required int pageNumber,
   }) async {
     try {
-      // TODO: Implement with Firebase AI and NanoBanana
-      return Result.failure(AppException(message: 'Image generation not implemented yet'));
+      // Validate that character has a reference image
+      if (story.character.imageUrl == null || story.character.imageUrl!.isEmpty) {
+        return Result.failure(
+          AppException(message: 'Character reference image is required for scene generation'),
+        );
+      }
+
+      // Generate story scene image using character reference for consistency
+      final result = await _aiService.generateStorySceneImage(
+        characterReferenceBase64: story.character.imageUrl!,
+        characterName: story.character.name,
+        characterType: story.character.type,
+        sceneDescription: sceneDescription,
+        setting: story.setting.name,
+        ageGroup: story.ageGroup,
+      );
+
+      return result;
     } catch (e) {
-      return Result.failure(AppException(message: 'Failed to generate image: $e'));
+      return Result.failure(
+        AppException(message: 'Failed to generate page image: $e'),
+      );
     }
   }
 
@@ -232,7 +250,7 @@ class StoryRepositoryImpl implements StoryRepository {
           AppException(message: 'Character not found: ${characterResult.error?.message}'),
         );
       }
-      final character = characterResult.data!;
+      var character = characterResult.data!;
 
       // Get the current user's age group
       final userResult = await _userRepository.getLocalUser();
@@ -242,6 +260,32 @@ class StoryRepositoryImpl implements StoryRepository {
         );
       }
       final ageGroup = userResult.data!.ageGroup;
+
+      // Generate character reference image if not already exists
+      if (character.imageUrl == null || character.imageUrl!.isEmpty) {
+        final imageResult = await _aiService.generateCharacterImage(
+          characterName: character.name,
+          characterType: character.type,
+          traits: character.traits,
+          colors: character.colorPreferences,
+          ageGroup: ageGroup,
+          isReference: true,
+        );
+
+        if (imageResult.isFailure) {
+          return Result.failure(
+            AppException(
+              message: 'Failed to generate character reference image: ${imageResult.error?.message}',
+            ),
+          );
+        }
+
+        // Update character with generated image
+        character = character.copyWith(imageUrl: imageResult.data!);
+
+        // Save updated character
+        await _characterRepository.updateCharacter(character);
+      }
 
       // Create story ID
       final storyId = _uuid.v4();
@@ -307,11 +351,29 @@ class StoryRepositoryImpl implements StoryRepository {
           }
         }
 
+        // Generate scene image for this page
+        String? pageImageUrl;
+        final imageResult = await _aiService.generateStorySceneImage(
+          characterReferenceBase64: character.imageUrl!,
+          characterName: character.name,
+          characterType: character.type,
+          sceneDescription: pageText,
+          setting: setting.name,
+          ageGroup: ageGroup,
+        );
+
+        if (imageResult.isSuccess) {
+          pageImageUrl = imageResult.data!;
+        } else {
+          // Log warning but continue - we can show placeholder images
+          print('Warning: Failed to generate image for page $pageNumber: ${imageResult.error?.message}');
+        }
+
         // Create the page
         final page = StoryPage(
           pageNumber: pageNumber,
           text: pageText,
-          imageUrl: null, // Images will be generated later
+          imageUrl: pageImageUrl,
           event: event,
           isTextVisible: true,
         );
@@ -340,6 +402,167 @@ class StoryRepositoryImpl implements StoryRepository {
     } catch (e) {
       return Result.failure(
         AppException(message: 'Failed to generate full story: $e'),
+      );
+    }
+  }
+
+  @override
+  Future<Result<Story, AppException>> regenerateStoryFromChoice({
+    required Story story,
+    required int eventPageNumber,
+    required int selectedChoiceIndex,
+  }) async {
+    try {
+      // Validate that this is an event page
+      if (!StoryConstants.isEventPage(eventPageNumber)) {
+        return Result.failure(
+          AppException(
+            message: 'Page $eventPageNumber is not an event page. Event pages are: ${StoryConstants.eventPageNumbers.join(", ")}',
+          ),
+        );
+      }
+
+      // Validate that the event page exists in the story
+      if (eventPageNumber >= story.pages.length) {
+        return Result.failure(
+          AppException(message: 'Event page $eventPageNumber does not exist in the story'),
+        );
+      }
+
+      final eventPage = story.pages[eventPageNumber];
+
+      // Validate that the page has an event
+      if (eventPage.event == null) {
+        return Result.failure(
+          AppException(message: 'Page $eventPageNumber does not have an event'),
+        );
+      }
+
+      // Validate that the selected choice index is valid
+      if (selectedChoiceIndex < 0 || selectedChoiceIndex >= eventPage.event!.choices.length) {
+        return Result.failure(
+          AppException(
+            message: 'Invalid choice index $selectedChoiceIndex. Valid range: 0-${eventPage.event!.choices.length - 1}',
+          ),
+        );
+      }
+
+      // Get the selected choice text to pass as context
+      final selectedChoice = eventPage.event!.choices[selectedChoiceIndex];
+      final choiceText = selectedChoice.text;
+
+      // Keep all pages up to and including the event page
+      final keptPages = story.pages.sublist(0, eventPageNumber + 1);
+
+      // Update the event page with the selected choice
+      final updatedEventPage = eventPage.copyWith(
+        event: eventPage.event!.copyWith(selectedChoice: selectedChoiceIndex),
+      );
+      keptPages[eventPageNumber] = updatedEventPage;
+
+      // Regenerate all pages after the event page
+      final newPages = <StoryPage>[];
+
+      for (int pageNumber = eventPageNumber + 1; pageNumber < StoryConstants.totalPages; pageNumber++) {
+        // Generate text content for the page with the choice as context
+        final contentResult = await _aiService.generateStoryContent(
+          characterName: story.character.name,
+          characterType: story.character.type,
+          traits: story.character.traits,
+          setting: story.setting.name,
+          storyTemplate: story.storyTemplate ?? '',
+          pageNumber: pageNumber,
+          ageGroup: story.ageGroup,
+          previousChoice: choiceText,
+        );
+
+        if (contentResult.isFailure) {
+          return Result.failure(
+            AppException(
+              message: 'Failed to regenerate content for page $pageNumber: ${contentResult.error?.message}',
+            ),
+          );
+        }
+
+        final pageText = contentResult.data!;
+
+        // Generate event for page 6 if we're regenerating from page 3
+        StoryEvent? event;
+        if (StoryConstants.isEventPage(pageNumber)) {
+          final eventResult = await _aiService.generateStoryEvent(
+            characterName: story.character.name,
+            characterType: story.character.type,
+            traits: story.character.traits,
+            setting: story.setting.name,
+            currentSituation: pageText,
+            eventNumber: 2, // This will be the second event (page 6)
+            ageGroup: story.ageGroup,
+          );
+
+          if (eventResult.isSuccess) {
+            final eventData = eventResult.data!;
+            event = StoryEvent(
+              id: _uuid.v4(),
+              description: eventData.description,
+              choices: [
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: eventData.choice1Text,
+                  icon: eventData.choice1Icon,
+                ),
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: eventData.choice2Text,
+                  icon: eventData.choice2Icon,
+                ),
+              ],
+            );
+          }
+        }
+
+        // Generate scene image for this page
+        String? pageImageUrl;
+        final imageResult = await _aiService.generateStorySceneImage(
+          characterReferenceBase64: story.character.imageUrl!,
+          characterName: story.character.name,
+          characterType: story.character.type,
+          sceneDescription: pageText,
+          setting: story.setting.name,
+          ageGroup: story.ageGroup,
+        );
+
+        if (imageResult.isSuccess) {
+          pageImageUrl = imageResult.data!;
+        } else {
+          // Log warning but continue - we can show placeholder images
+          print('Warning: Failed to generate image for page $pageNumber: ${imageResult.error?.message}');
+        }
+
+        // Create the new page
+        final page = StoryPage(
+          pageNumber: pageNumber,
+          text: pageText,
+          imageUrl: pageImageUrl,
+          event: event,
+          isTextVisible: true,
+        );
+
+        newPages.add(page);
+      }
+
+      // Combine kept pages with new regenerated pages
+      final allPages = [...keptPages, ...newPages];
+
+      // Create updated story
+      final updatedStory = story.copyWith(pages: allPages);
+
+      // Save the updated story
+      await _localDataSource.updateStory(updatedStory);
+
+      return Result.success(updatedStory);
+    } catch (e) {
+      return Result.failure(
+        AppException(message: 'Failed to regenerate story from choice: $e'),
       );
     }
   }

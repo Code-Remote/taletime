@@ -68,4 +68,13 @@ abstract class StoryRepository {
     required StorySetting setting,
     required String storyTemplate,
   });
+
+  /// Regenerates story pages from a choice point onwards
+  /// This is called when a user makes a choice at an event page (pages 3 or 6)
+  /// It regenerates all pages after the event page with the selected choice influencing the narrative
+  Future<Result<Story, AppException>> regenerateStoryFromChoice({
+    required Story story,
+    required int eventPageNumber,
+    required int selectedChoiceIndex,
+  });
 }

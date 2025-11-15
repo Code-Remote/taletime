@@ -9,13 +9,22 @@ sealed class StoryTaleEvent {
 }
 
 /// Error event for showing exceptions to the user
-class StoryTaleErrorEvent extends StoryTaleEvent {
-  const StoryTaleErrorEvent(this.exception);
+class StoryTaleEventError extends StoryTaleEvent {
+  const StoryTaleEventError(this.exception);
 
   final AppException exception;
 }
 
-// Example: Additional events
-class StoryTaleSavedSuccessfully extends StoryTaleEvent {
-  const StoryTaleSavedSuccessfully();
+/// Event when story is completed
+class StoryTaleEventCompleted extends StoryTaleEvent {
+  const StoryTaleEventCompleted(this.story);
+
+  final Story story;
+}
+
+/// Event when choice is selected on event page
+class StoryTaleEventChoiceSelected extends StoryTaleEvent {
+  const StoryTaleEventChoiceSelected(this.choiceIndex);
+
+  final int choiceIndex;
 }

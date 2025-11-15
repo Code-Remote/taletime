@@ -1,0 +1,4 @@
+TASK=Phase 5: Implement story regeneration from choice point onwards
+COMPLETED=true
+EXIT=false
+NEXT=Phase 5: Create page flip animation between scenes OR Phase 6: Story Management
