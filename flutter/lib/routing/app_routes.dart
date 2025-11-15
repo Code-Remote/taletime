@@ -40,6 +40,8 @@ class AppRoutes {
   static const String selectCharacter = 'selectCharacter';
   static const String storySetup = 'storySetup';
   static const String storyTale = 'storyTale';
+  static const String storyViewer = 'storyViewer';
+  static const String savedStories = 'savedStories';
 
   /// Product routes
   static const String offerList = 'offerList';
@@ -86,6 +88,8 @@ class AppRoutes {
   static const String selectCharacterPath = '/character/select';
   static const String storySetupPath = '/story/setup';
   static const String storyTalePath = '/story/tale';
+  static const String storyViewerPath = '/story/viewer';
+  static const String savedStoriesPath = '/saved-stories';
 
   /// Product paths
   static const String offerListPath = '/offer-list';
@@ -139,6 +143,22 @@ class AppRoutes {
         return forgotPasswordPath;
       case setPassword:
         return setPasswordPath;
+      case selectAge:
+        return selectAgePath;
+      case mainMenu:
+        return mainMenuPath;
+      case setupCharacter:
+        return setupCharacterPath;
+      case selectCharacter:
+        return selectCharacterPath;
+      case storySetup:
+        return storySetupPath;
+      case storyTale:
+        return storyTalePath;
+      case storyViewer:
+        return storyViewerPath;
+      case savedStories:
+        return savedStoriesPath;
       case offerList:
         return offerListPath;
       case productGrid:
@@ -193,6 +213,22 @@ class AppRoutes {
         return forgotPassword;
       case setPasswordPath:
         return setPassword;
+      case selectAgePath:
+        return selectAge;
+      case mainMenuPath:
+        return mainMenu;
+      case setupCharacterPath:
+        return setupCharacter;
+      case selectCharacterPath:
+        return selectCharacter;
+      case storySetupPath:
+        return storySetup;
+      case storyTalePath:
+        return storyTale;
+      case storyViewerPath:
+        return storyViewer;
+      case savedStoriesPath:
+        return savedStories;
       case offerListPath:
         return offerList;
       case productGridPath:
@@ -228,6 +264,14 @@ class AppRoutes {
     registrationConfirmation,
     forgotPassword,
     setPassword,
+    selectAge,
+    mainMenu,
+    setupCharacter,
+    selectCharacter,
+    storySetup,
+    storyTale,
+    storyViewer,
+    savedStories,
     offerList,
     offerListFromSearch,
     productGrid,
@@ -256,6 +300,14 @@ class AppRoutes {
     registrationConfirmationPath,
     forgotPasswordPath,
     setPasswordPath,
+    selectAgePath,
+    mainMenuPath,
+    setupCharacterPath,
+    selectCharacterPath,
+    storySetupPath,
+    storyTalePath,
+    storyViewerPath,
+    savedStoriesPath,
     offerListPath,
     productGridPath,
     updatePath,

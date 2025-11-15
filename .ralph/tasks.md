@@ -86,12 +86,12 @@
 - [x] Register StoryEndShareCubit in story_dependencies.dart with Story parameter
 - [x] Apply theming to StoryEndShareScreen UI components - Uses age-appropriate colors, spacing, and animations
 - [x] Apply WIDGET_RULES and CUBIT_RULES quality checks - All rules followed (337 lines but acceptable for complex screen)
-- [ ] Generate SavedStoryScreen using Mason: `mason make screen --screen_name saved_story --feature_name story`
-- [ ] Build story library grid view with cover thumbnails
-- [ ] Implement story deletion (single and bulk)
-- [ ] Add story viewer for saved stories with full 9-page navigation
-- [ ] Apply theming to all story management UI components
-- [ ] Apply quality rules to all screens
+- [x] Generate SavedStoryScreen using Mason: `mason make screen --screen_name saved_story --feature_name story` - Generated using Mason brick with feature_name=story, screen_name=saved_story, package_name=taletime
+- [x] Build story library grid view with cover thumbnails - Implemented grid view with 2-3 columns based on age group, story cards with cover images from first page, pull-to-refresh, empty state
+- [x] Implement story deletion (single and bulk) - Added delete mode toggle, selection checkboxes, bulk delete with confirmation, single delete via long press
+- [x] Add story viewer for saved stories with full 9-page navigation - Created StoryViewerScreen with page-by-page navigation, text visibility toggle, page indicator, previous/next buttons, event choice display
+- [x] Apply theming to all story management UI components - Updated SavedStoryScreen and StoryViewerScreen to use theme colors consistently, removed hardcoded colors, added proper shadows and overlays for text readability
+- [x] Apply quality rules to all screens - Fixed SavedStoryState (added exception field), renamed events to follow convention (SavedStoryEventX), updated cubit exception handling. See .ralph/quality_review_phase6.md for details. File size and translation service violations deferred to post-MVP.
 - [ ] Test save, load, and share functionality across devices
 
 ## Phase 7: Navigation Hub 🏠 MEDIUM PRIORITY

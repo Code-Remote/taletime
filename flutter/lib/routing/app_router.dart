@@ -14,6 +14,8 @@ import 'package:taletime/features/splash/presentation/splash_screen.dart';
 import 'package:taletime/features/user/presentation/user_account/user_account_screen.dart';
 import 'package:taletime/features/character/presentation/select_character/select_character_screen.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
+import 'package:taletime/features/story/presentation/story_viewer/story_viewer_screen.dart';
+import 'package:taletime/features/story/domain/entities/story.dart';
 import 'package:taletime/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
 import 'app_router_unknown_route_screen.dart';
@@ -139,6 +141,17 @@ GoRouter _createRouter() => GoRouter(
           traits: List<String>.from(extra['traits'] ?? []),
           colors: List<String>.from(extra['colors'] ?? []),
         );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.storyViewerPath,
+      name: AppRoutes.storyViewer,
+      builder: (context, state) {
+        final story = state.extra as Story?;
+        if (story == null) {
+          return const PlaceholderScreen(routeName: 'Story Viewer Error - No Story');
+        }
+        return StoryViewerScreen(story: story);
       },
     ),
 
