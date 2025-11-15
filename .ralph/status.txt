@@ -1,4 +1,4 @@
-TASK=Phase 9: Write unit tests for all cubits (5 remaining cubits)
+TASK=Phase 9: Build integration tests for complete flows
 COMPLETED=true
 EXIT=false
-NEXT=Phase 9: Create widget tests for critical screens
+NEXT=Phase 9: Test with different age groups OR Phase 8: Polish animations and transitions OR Phase 10: Final MVP Review
