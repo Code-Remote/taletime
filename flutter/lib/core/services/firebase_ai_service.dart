@@ -300,4 +300,154 @@ Output only the story text for this page, with no formatting, numbering, or meta
       AppException(message: 'Scene image generation not yet implemented'),
     );
   }
+
+  /// Generate a story event with choices for decision points
+  Future<Result<StoryEventData, AppException>> generateStoryEvent({
+    required String characterName,
+    required CharacterType characterType,
+    required List<String> traits,
+    required String setting,
+    required String currentSituation,
+    required int eventNumber,
+    required AgeGroup ageGroup,
+  }) async {
+    try {
+      final prompt = _buildEventPrompt(
+        characterName: characterName,
+        characterType: characterType,
+        traits: traits,
+        setting: setting,
+        currentSituation: currentSituation,
+        eventNumber: eventNumber,
+        ageGroup: ageGroup,
+      );
+
+      final content = [Content.text(prompt)];
+      final response = await _textModel.generateContent(content);
+
+      if (response.text == null) {
+        return Result.failure(
+          AppException(message: 'Failed to generate story event'),
+        );
+      }
+
+      // Parse the event from response
+      final eventData = _parseEventResponse(response.text!, ageGroup);
+
+      return Result.success(eventData);
+    } catch (e) {
+      return Result.failure(
+        AppException(
+          message: 'Event generation failed: ${e.toString()}',
+        ),
+      );
+    }
+  }
+
+  String _buildEventPrompt({
+    required String characterName,
+    required CharacterType characterType,
+    required List<String> traits,
+    required String setting,
+    required String currentSituation,
+    required int eventNumber,
+    required AgeGroup ageGroup,
+  }) {
+    final ageRange = _getAgeRangeDescription(ageGroup);
+    final storyConfig = AgeContentFilter.getStoryConfig(ageGroup);
+
+    return '''
+Generate a decision point (Event $eventNumber) for a children's story:
+
+Character: $characterName, a ${characterType.label} with traits: ${traits.join(', ')}
+Setting: $setting
+Current Situation: $currentSituation
+Age Group: $ageRange
+
+Requirements:
+- Create a situation where $characterName must make a choice
+- Generate exactly 2 distinct choices that are age-appropriate
+- Choices should have clearly different outcomes
+- Keep choices positive and safe (no danger or scary options)
+- Each choice should be 3-8 words long
+- Choices should match the character's personality traits
+
+Output format (use exactly this structure):
+DESCRIPTION: [1-2 sentences describing the situation requiring a choice]
+CHOICE1: [First choice text]
+ICON1: [Single emoji that represents this choice]
+CHOICE2: [Second choice text]
+ICON2: [Single emoji that represents this choice]
+
+Example:
+DESCRIPTION: $characterName finds two paths in the forest. One glows softly, the other has colorful flowers.
+CHOICE1: Follow the glowing path
+ICON1: ✨
+CHOICE2: Explore the flower path
+ICON2: 🌸
+''';
+  }
+
+  StoryEventData _parseEventResponse(String response, AgeGroup ageGroup) {
+    // Parse the structured response
+    final lines = response.split('\n').where((line) => line.trim().isNotEmpty).toList();
+
+    String description = '';
+    String choice1Text = '';
+    String choice1Icon = '✨';
+    String choice2Text = '';
+    String choice2Icon = '🌸';
+
+    for (final line in lines) {
+      final trimmed = line.trim();
+      if (trimmed.startsWith('DESCRIPTION:')) {
+        description = trimmed.substring('DESCRIPTION:'.length).trim();
+      } else if (trimmed.startsWith('CHOICE1:')) {
+        choice1Text = trimmed.substring('CHOICE1:'.length).trim();
+      } else if (trimmed.startsWith('ICON1:')) {
+        choice1Icon = trimmed.substring('ICON1:'.length).trim();
+      } else if (trimmed.startsWith('CHOICE2:')) {
+        choice2Text = trimmed.substring('CHOICE2:'.length).trim();
+      } else if (trimmed.startsWith('ICON2:')) {
+        choice2Icon = trimmed.substring('ICON2:'.length).trim();
+      }
+    }
+
+    // Validate we got all required parts
+    if (description.isEmpty || choice1Text.isEmpty || choice2Text.isEmpty) {
+      // Return fallback event
+      return StoryEventData(
+        description: 'A choice appears on the path ahead.',
+        choice1Text: 'Go left',
+        choice1Icon: '⬅️',
+        choice2Text: 'Go right',
+        choice2Icon: '➡️',
+      );
+    }
+
+    return StoryEventData(
+      description: description,
+      choice1Text: choice1Text,
+      choice1Icon: choice1Icon,
+      choice2Text: choice2Text,
+      choice2Icon: choice2Icon,
+    );
+  }
+}
+
+/// Data class for story event generation results
+class StoryEventData {
+  final String description;
+  final String choice1Text;
+  final String choice1Icon;
+  final String choice2Text;
+  final String choice2Icon;
+
+  StoryEventData({
+    required this.description,
+    required this.choice1Text,
+    required this.choice1Icon,
+    required this.choice2Text,
+    required this.choice2Icon,
+  });
 }

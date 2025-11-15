@@ -8,7 +8,12 @@ import 'package:taletime/features/story/domain/entities/story.dart';
 import 'package:taletime/features/story/domain/entities/story_page.dart';
 import 'package:taletime/features/story/domain/entities/story_setting.dart';
 import 'package:taletime/features/story/domain/entities/story_template.dart';
+import 'package:taletime/features/story/domain/entities/story_event.dart';
+import 'package:taletime/features/story/domain/constants/story_constants.dart';
 import 'package:taletime/features/story/domain/exceptions/story_exceptions.dart';
+import 'package:taletime/features/character/domain/repositories/character_repository.dart';
+import 'package:taletime/features/user/domain/repositories/user_repository.dart';
+import 'package:uuid/uuid.dart';
 
 /// Repository implementation for Story
 ///
@@ -18,13 +23,20 @@ class StoryRepositoryImpl implements StoryRepository {
     required StoryRemoteDataSource remoteDataSource,
     required StoryLocalDataSource localDataSource,
     required FirebaseAIService aiService,
+    required CharacterRepository characterRepository,
+    required UserRepository userRepository,
   })  : _remoteDataSource = remoteDataSource,
         _localDataSource = localDataSource,
-        _aiService = aiService;
+        _aiService = aiService,
+        _characterRepository = characterRepository,
+        _userRepository = userRepository;
 
   final StoryRemoteDataSource _remoteDataSource;
   final StoryLocalDataSource _localDataSource;
   final FirebaseAIService _aiService;
+  final CharacterRepository _characterRepository;
+  final UserRepository _userRepository;
+  final _uuid = const Uuid();
 
   @override
   Future<Result<Story, AppException>> createStory({
@@ -202,6 +214,133 @@ class StoryRepositoryImpl implements StoryRepository {
       return Result.success(updatedStory);
     } catch (e) {
       return Result.failure(AppException(message: 'Failed to update story page: $e'));
+    }
+  }
+
+  @override
+  Future<Result<Story, AppException>> generateFullStory({
+    required String title,
+    required String characterId,
+    required StorySetting setting,
+    required String storyTemplate,
+  }) async {
+    try {
+      // Get the character
+      final characterResult = await _characterRepository.getCharacterById(characterId);
+      if (characterResult.isFailure) {
+        return Result.failure(
+          AppException(message: 'Character not found: ${characterResult.error?.message}'),
+        );
+      }
+      final character = characterResult.data!;
+
+      // Get the current user's age group
+      final userResult = await _userRepository.getLocalUser();
+      if (userResult.isFailure || userResult.data == null) {
+        return Result.failure(
+          AppException(message: 'User age group not found'),
+        );
+      }
+      final ageGroup = userResult.data!.ageGroup;
+
+      // Create story ID
+      final storyId = _uuid.v4();
+
+      // Generate all 9 pages
+      final pages = <StoryPage>[];
+      String? previousChoice;
+
+      for (int pageNumber = 0; pageNumber < StoryConstants.totalPages; pageNumber++) {
+        // Generate text content for the page
+        final contentResult = await _aiService.generateStoryContent(
+          characterName: character.name,
+          characterType: character.type,
+          traits: character.traits,
+          setting: setting.name,
+          storyTemplate: storyTemplate,
+          pageNumber: pageNumber,
+          ageGroup: ageGroup,
+          previousChoice: previousChoice,
+        );
+
+        if (contentResult.isFailure) {
+          return Result.failure(
+            AppException(
+              message: 'Failed to generate content for page $pageNumber: ${contentResult.error?.message}',
+            ),
+          );
+        }
+
+        final pageText = contentResult.data!;
+
+        // Generate event for pages 3 and 6
+        StoryEvent? event;
+        if (StoryConstants.isEventPage(pageNumber)) {
+          final eventResult = await _aiService.generateStoryEvent(
+            characterName: character.name,
+            characterType: character.type,
+            traits: character.traits,
+            setting: setting.name,
+            currentSituation: pageText,
+            eventNumber: pageNumber == StoryConstants.firstEventPage ? 1 : 2,
+            ageGroup: ageGroup,
+          );
+
+          if (eventResult.isSuccess) {
+            final eventData = eventResult.data!;
+            event = StoryEvent(
+              id: _uuid.v4(),
+              description: eventData.description,
+              choices: [
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: eventData.choice1Text,
+                  icon: eventData.choice1Icon,
+                ),
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: eventData.choice2Text,
+                  icon: eventData.choice2Icon,
+                ),
+              ],
+            );
+          }
+        }
+
+        // Create the page
+        final page = StoryPage(
+          pageNumber: pageNumber,
+          text: pageText,
+          imageUrl: null, // Images will be generated later
+          event: event,
+          isTextVisible: true,
+        );
+
+        pages.add(page);
+      }
+
+      // Create the story
+      final story = Story(
+        id: storyId,
+        title: title,
+        character: character,
+        setting: setting,
+        pages: pages,
+        createdAt: DateTime.now(),
+        ageGroup: ageGroup,
+        isComplete: false,
+        currentPage: 0,
+        storyTemplate: storyTemplate,
+      );
+
+      // Save the story
+      await _localDataSource.saveStory(story);
+
+      return Result.success(story);
+    } catch (e) {
+      return Result.failure(
+        AppException(message: 'Failed to generate full story: $e'),
+      );
     }
   }
 }

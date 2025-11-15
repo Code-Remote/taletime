@@ -1,4 +1,4 @@
-TASK=Phase 4: Add text visibility toggle with eye icon and text balloon overlay system
+TASK=Integrate Firebase AI for full 9-page story generation with happy endings
 COMPLETED=true
 EXIT=false
-NEXT=Integrate Firebase AI for full 9-page story generation with happy endings
+NEXT=Apply theming to all story creation UI components

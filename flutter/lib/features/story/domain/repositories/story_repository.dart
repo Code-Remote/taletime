@@ -60,4 +60,12 @@ abstract class StoryRepository {
     required String storyId,
     required StoryPage page,
   });
+
+  /// Generates a complete 9-page story with events and happy ending
+  Future<Result<Story, AppException>> generateFullStory({
+    required String title,
+    required String characterId,
+    required StorySetting setting,
+    required String storyTemplate,
+  });
 }

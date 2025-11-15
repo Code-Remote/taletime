@@ -4,6 +4,7 @@ import 'package:taletime/features/story/data/datasources/story_remote_datasource
 import 'package:taletime/features/story/data/datasources/story_local_datasource.dart';
 import 'package:taletime/features/story/data/repositories/story_repository_impl.dart';
 import 'package:taletime/features/story/domain/repositories/story_repository.dart';
+import 'package:taletime/features/story/domain/use_cases/generate_full_story.dart';
 import 'package:taletime/features/story/presentation/story_cubit.dart';
 import 'package:taletime/features/story/presentation/setup_storyline/setup_storyline_cubit.dart';
 import 'package:taletime/features/story/services/story_creation_service.dart';
@@ -37,12 +38,19 @@ class StoryDependencies extends PackageDependencies {
         remoteDataSource: di(),
         localDataSource: di(),
         aiService: di(),
+        characterRepository: di(),
+        userRepository: di(),
       ),
     );
 
     // Register story creation service as singleton (shared state across screens)
     di.registerLazySingleton<StoryCreationService>(
       () => StoryCreationService(),
+    );
+
+    // Register use cases as factories
+    di.registerFactory<GenerateFullStory>(
+      () => GenerateFullStory(di()),
     );
 
     // Register cubit as factory (new instance per screen)
