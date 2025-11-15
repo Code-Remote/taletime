@@ -1,0 +1,169 @@
+# TaleTime Development Plan
+
+## 🚨 CRITICAL: Development Workflow Rules
+- **ALWAYS** use Mason bricks to generate feature/screen/widget skeletons FIRST
+- **NEVER** write features from scratch - generate skeleton, then implement
+- **APPLY** WIDGET_RULES.md and CUBIT_RULES.md to all implementations
+- **TEST** each feature before marking complete
+
+## Phase 0: Theming & Core Setup 🎨 CRITICAL PRIORITY
+- [x] Create comprehensive theming system in core/theme folder
+- [x] Define color palette for different age groups (vibrant for younger, mature for older)
+- [x] Create text themes with age-appropriate font sizes
+- [x] Define button themes (elevated, outlined, text buttons)
+- [x] Create card and container themes
+- [x] Define spacing and padding constants
+- [x] Create animation durations and curves
+- [x] Set up theme variations for light/dark mode
+- [x] Create custom widget themes for story components
+- [x] Test theme application across sample widgets
+
+## Phase 1: Foundation & Setup ⚡ HIGH PRIORITY
+- [x] Initialize Flutter project with null safety
+
+## Phase 2: User Management Feature 🎯 HIGH PRIORITY ✅ COMPLETED
+- [x] Generate user feature using Mason brick: `mason make feature --feature_name user --package_name taletime --use_local_datasource true` (Feature already existed, used Mason to generate SelectAgeScreen)
+- [x] Implement SelectAgeScreen with age range selection (3-5, 6-8, 9-12)
+- [x] Enhance existing UserEntity and UserRepository with age-specific logic
+- [x] Add age-change functionality to existing SettingsScreen (implemented with parental verification)
+- [x] Implement age-based content filtering in UserRepository (created AgeContentFilter utility)
+- [x] Apply theming to all user management UI components
+- [x] Apply WIDGET_RULES.md quality checks to screens (improved AppException handling)
+- [x] Apply CUBIT_RULES.md quality checks to cubits (fixed error events to use AppException)
+- [x] Test age selection and persistence through UserRepository
+
+## Phase 3: Character System 🦁 HIGH PRIORITY
+- [x] Generate character feature using Mason brick: `mason make feature --feature_name character --package_name taletime --use_local_datasource true`
+- [x] Implement SetupCharacterScreen with name input and trait selection
+- [x] Create character type selection (Animals, Mythical, People, Robots)
+- [x] Build trait selection chips with max 3 selections
+- [x] Integrate Firebase AI for character name generation
+- [x] Generate SelectCharacterScreen using Mason: `mason make screen --screen_name select_character --feature_name character`
+- [x] Implement character image generation with NanoBanana
+- [x] Build character selection grid with up to 8 character options
+- [x] Implement character persistence in LocalDataSource through CharacterRepository
+- [x] Apply theming to all character UI components
+- [x] Apply WIDGET_RULES.md and CUBIT_RULES.md quality checks
+- [x] Test character generation and consistency across stories
+
+## Phase 4: Story Creation Core 📚 HIGH PRIORITY
+- [x] Generate story feature using Mason brick: `mason make feature --feature_name story --package_name taletime --use_local_datasource true`
+- [x] Implement SetupStorySettingScreen with world selection
+- [x] Create setting categories (Natural, Historical, Futuristic, Fantasy, Urban)
+- [x] Generate SetupStoryLineScreen using Mason: `mason make screen --screen_name setup_storyline --feature_name story`
+- [x] Build mad-libs style template with clickable keywords
+- [x] Implement keyword selection bottom sheet
+- [x] Configure story structure: fixed 9 pages with events on pages 3 and 6
+- [ ] Implement age-appropriate text length and complexity
+- [ ] Add text visibility toggle with eye icon for full image viewing
+- [ ] Create text balloon overlay system for story text
+- [ ] Integrate Firebase AI for full 9-page story generation with happy endings
+- [ ] Apply theming to all story creation UI components
+- [ ] Apply quality rules to all implementations
+- [ ] Test story setup flow with different age groups
+
+## Phase 5: Interactive Story Flow 🎭 MEDIUM PRIORITY
+- [ ] Generate StoryTaleScreen using Mason: `mason make screen --screen_name story_tale --feature_name story`
+- [ ] Implement unified story display with event detection per page
+- [ ] Create StoryEvent widget for pages 3 and 6 choice display
+- [ ] Implement page-by-page story progression (9 pages total)
+- [ ] Create page flip animation between scenes
+- [ ] Build decision point system with 2 choices on event pages
+- [ ] Implement story regeneration from choice point onwards
+- [ ] Integrate AI image generation for all 9 story scenes
+- [ ] Ensure character consistency using NanoBanana in all generated images
+- [ ] Add loading states during AI generation and story updates
+- [ ] Apply theming to story reader UI components
+- [ ] Apply WIDGET_RULES.md and CUBIT_RULES.md
+- [ ] Test complete story flow with events and choice branching
+
+## Phase 6: Story Management 💾 MEDIUM PRIORITY
+- [ ] Generate StoryEndShareScreen using Mason: `mason make screen --screen_name story_end_share --feature_name story`
+- [ ] Implement story completion celebration with age-appropriate animations
+- [ ] Build story saving to local storage through StoryRepository
+- [ ] Create share functionality with system share sheet
+- [ ] Generate SavedStoryScreen using Mason: `mason make screen --screen_name saved_story --feature_name story`
+- [ ] Build story library grid view with cover thumbnails
+- [ ] Implement story deletion (single and bulk)
+- [ ] Add story viewer for saved stories with full 9-page navigation
+- [ ] Apply theming to all story management UI components
+- [ ] Apply quality rules to all screens
+- [ ] Test save, load, and share functionality across devices
+
+## Phase 7: Navigation Hub 🏠 MEDIUM PRIORITY
+- [ ] Generate menu feature using Mason brick: `mason make feature --feature_name menu --package_name taletime --use_local_datasource false`
+- [ ] Create MainMenuScreen with navigation options
+- [ ] Implement animated menu buttons with age-appropriate animations
+- [ ] Add navigation to all major sections (Create Story, Saved Stories, Character, Settings)
+- [ ] Build consistent back navigation throughout app
+- [ ] Apply theming to all navigation UI components
+- [ ] Apply WIDGET_RULES.md to menu implementation
+- [ ] Test navigation flows and deep linking
+
+## Phase 8: Polish & UX 🎨 LOW PRIORITY
+- [ ] Refine and polish age-appropriate themes from Phase 0
+- [ ] Add loading animations and progress indicators using Lottie
+- [ ] Create error states with child-friendly messages and illustrations
+- [ ] Build help tooltips and visual instructions for first-time users
+- [ ] Add sound effects toggle in settings (optional feature)
+- [ ] Implement dynamic text size adjustment based on age group
+- [ ] Create about/help section with tutorial walkthrough
+- [ ] Ensure all UI components use consistent theming
+- [ ] Apply final WIDGET_RULES.md and CUBIT_RULES.md checks
+- [ ] Polish animations and transitions throughout app
+
+## Phase 9: Testing & Optimization 🧪 LOW PRIORITY
+- [ ] Write unit tests for all cubits
+- [ ] Create widget tests for critical screens
+- [ ] Build integration tests for complete flows
+- [ ] Test with different age groups
+- [ ] Optimize image loading and caching
+- [ ] Implement retry logic for AI failures
+- [ ] Add fallback content for errors
+- [ ] Performance testing and optimization
+
+## Phase 10: Final MVP Review ✅ FINAL
+- [ ] Review all features against specifications
+- [ ] Verify character consistency across all stories
+- [ ] Test age-appropriate content filtering
+- [ ] Validate save/share functionality
+- [ ] Check navigation and back button behavior
+- [ ] Ensure all quality rules are applied
+- [ ] Final bug fixes and polish
+- [ ] Prepare for release
+
+## Completed ✓
+- [x] Project initialization
+- [x] Created comprehensive specifications in specs/
+- [x] Set up CLAUDE.md with development guidelines
+- [x] Updated PROMPT.md with TaleTime project context
+
+## Notes & Reminders 📝
+- **CRITICAL**: Package name for all Mason commands is `taletime` (from pubspec.yaml)
+- **CRITICAL**: Always use NanoBanana model for image generation to ensure character consistency
+- **CRITICAL**: Stories are fixed at 9 pages with events on pages 3 and 6
+- Use Mason bricks for ALL new feature/screen generation - never write from scratch
+- Apply WIDGET_RULES.md after every widget implementation
+- Apply CUBIT_RULES.md after every cubit implementation
+- Apply theming from core/theme to all UI components
+- Test each phase before moving to the next
+- Focus on MVP functionality - no extra features
+- Character consistency is the #1 technical priority (up to 8 characters in selection grid)
+- Age-appropriate content is the #1 safety priority
+- Stories must always have happy endings
+- Text should be toggleable with eye icon for full image viewing
+- Update this file after each completed task
+- Commit and push changes regularly
+
+## Success Metrics 🎯
+- All screens implemented and functional with proper theming
+- Character consistency maintained in 90%+ of images using NanoBanana
+- 9-page story generation working with events on pages 3 and 6
+- Age-appropriate text complexity and length for 3-5, 6-8, 9-12 groups
+- Text visibility toggle working for full image viewing
+- Story regeneration from choice points functioning correctly
+- All stories end with happy endings
+- Save/share functionality operational
+- No critical bugs or crashes
+- All implementations pass WIDGET_RULES.md and CUBIT_RULES.md checks
+- Passes testing with target age groups

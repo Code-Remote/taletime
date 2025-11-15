@@ -1,0 +1,22 @@
+name: screen
+description: Creates a new screen with Cubit, State, and Event within an existing feature
+version: 0.1.0
+
+environment:
+  mason: ">=0.1.0 <1.0.0"
+
+vars:
+  feature_name:
+    type: string
+    description: The name of the existing feature where this screen will be placed (e.g., user, product, search)
+    prompt: In which feature should this screen be placed?
+
+  screen_name:
+    type: string
+    description: The name of the screen (e.g., profile, settings, detail)
+    prompt: What is the name of your screen?
+
+  package_name:
+    type: string
+    description: The name of the current flutter package (the name value from the pubspec.yaml)
+    prompt: What is the name of your package?

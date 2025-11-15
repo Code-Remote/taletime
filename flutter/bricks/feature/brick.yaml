@@ -1,0 +1,17 @@
+name: feature
+description: Clean Architecture feature with BLoC/Cubit, separated Model/Entity, switch expressions, and zero-comment production code
+version: 0.6.1
+
+environment:
+  mason: ">=0.1.0 <1.0.0"
+
+vars:
+  feature_name:
+    type: string
+    description: The name of the feature (e.g., country, authentication)
+    prompt: What is the name of your feature?
+
+  package_name:
+    type: string
+    description: The name of the current flutter package (the name value from the pubspec.yaml)
+    prompt: What is the name of your package?

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "408935782190",
+    "project_id": "code-remote-sample",
+    "storage_bucket": "code-remote-sample.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:408935782190:android:4d8c6855767fb6a0490cbf",
+        "android_client_info": {
+          "package_name": "com.coderemote.base.taletime"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaBD1gWyze_mBpgi1vT9QmIx7XFksNo58"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:408935782190:android:1ae9b0ac8d7caf6a490cbf",
+        "android_client_info": {
+          "package_name": "com.coderemote.sample"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaBD1gWyze_mBpgi1vT9QmIx7XFksNo58"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

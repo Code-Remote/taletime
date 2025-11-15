@@ -1,0 +1,58 @@
+import 'package:taletime/core/di/di.dart';
+import 'package:taletime/core/di/package_dependencies.dart';
+import 'package:taletime/features/story/data/datasources/story_remote_datasource.dart';
+import 'package:taletime/features/story/data/datasources/story_local_datasource.dart';
+import 'package:taletime/features/story/data/repositories/story_repository_impl.dart';
+import 'package:taletime/features/story/domain/repositories/story_repository.dart';
+import 'package:taletime/features/story/presentation/story_cubit.dart';
+import 'package:taletime/features/story/presentation/setup_storyline/setup_storyline_cubit.dart';
+import 'package:taletime/features/story/services/story_creation_service.dart';
+import 'package:taletime/core/network/api_client.dart';
+import 'package:taletime/core/services/local_storage_service.dart';
+
+/// Dependency injection setup for Story feature
+///
+/// Registration patterns:
+/// - registerLazySingleton: Created on first use, cached (data sources)
+/// - registerSingleton: Eager initialization, shared instance (repositories)
+/// - registerFactory: New instance for each screen (cubits)
+class StoryDependencies extends PackageDependencies {
+  @override
+  Future<void> register(DIRegistrar di) async {
+    // Register remote data source (API)
+    di.registerLazySingleton<StoryRemoteDataSource>(
+      () => StoryRemoteDataSourceApiImpl(apiClient: di()),
+    );
+
+    // Register local data source (persistent storage)
+    di.registerLazySingleton<StoryLocalDataSource>(
+      () => StoryLocalDataSource(localStorageService: di()),
+    );
+
+    // Register repository with all its dependencies
+    di.registerSingleton<StoryRepository>(
+      StoryRepositoryImpl(
+        remoteDataSource: di(),
+        localDataSource: di(),
+      ),
+    );
+
+    // Register story creation service as singleton (shared state across screens)
+    di.registerLazySingleton<StoryCreationService>(
+      () => StoryCreationService(),
+    );
+
+    // Register cubit as factory (new instance per screen)
+    di.registerFactory<StoryCubit>(
+      () => StoryCubit(repository: di()),
+    );
+
+    // Register setup storyline cubit as factory
+    di.registerFactory<SetupStorylineCubit>(
+      () => SetupStorylineCubit(
+        repository: di(),
+        storyCreationService: di(),
+      ),
+    );
+  }
+}

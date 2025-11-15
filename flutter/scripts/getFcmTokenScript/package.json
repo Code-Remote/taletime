@@ -1,0 +1,9 @@
+{
+  "name": "luieraanbiedingen-scripts",
+  "version": "1.0.0",
+  "description": "Scripts for luieraanbiedingen project",
+  "private": true,
+  "dependencies": {
+    "googleapis": "^144.0.0"
+  }
+}
