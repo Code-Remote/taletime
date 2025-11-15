@@ -7,13 +7,20 @@ import 'package:taletime/features/authentication/presentation/registration/regis
 import 'package:taletime/features/authentication/presentation/set_password/set_password_screen.dart';
 import "package:taletime/features/country/presentation/select_country_screen.dart";
 import 'package:taletime/features/developer_options/presentation/developer_options_screen.dart';
-import 'package:taletime/features/home/presentation/home_screen.dart';
+import 'package:taletime/features/home/presentation/main_menu_screen.dart';
 import 'package:taletime/features/onboarding/presentation/onboarding/onboarding_screen.dart';
 import 'package:taletime/features/settings/presentation/settings_screen.dart';
 import 'package:taletime/features/splash/presentation/splash_screen.dart';
 import 'package:taletime/features/user/presentation/user_account/user_account_screen.dart';
+import 'package:taletime/features/user/presentation/select_age/select_age_screen.dart';
+import 'package:taletime/features/character/presentation/setup_character/setup_character_screen.dart';
 import 'package:taletime/features/character/presentation/select_character/select_character_screen.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
+import 'package:taletime/features/story/presentation/setup_story_setting/setup_story_setting_screen.dart';
+import 'package:taletime/features/story/presentation/setup_storyline/setup_storyline_screen.dart';
+import 'package:taletime/features/story/presentation/story_tale/story_tale_screen.dart';
+import 'package:taletime/features/story/presentation/story_end_share/story_end_share_screen.dart';
+import 'package:taletime/features/story/presentation/saved_story/saved_story_screen.dart';
 import 'package:taletime/features/story/presentation/story_viewer/story_viewer_screen.dart';
 import 'package:taletime/features/story/domain/entities/story.dart';
 import 'package:taletime/routing/app_routes.dart';
@@ -71,15 +78,17 @@ GoRouter _createRouter() => GoRouter(
   errorBuilder: (context, state) => AppRouterUnknownRouteScreen(error: state.error),
   routes: [
     // ====================================================================
-    // SPLASH SCREEN (outside shell)
+    // SPLASH SCREEN
     // ====================================================================
-    GoRoute(path: AppRoutes.splashPath, name: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
+    GoRoute(
+      path: AppRoutes.splashPath,
+      name: AppRoutes.splash,
+      builder: (context, state) => const SplashScreen(),
+    ),
 
     // ====================================================================
-    // ONBOARDING ROUTES (outside shell)
+    // AUTHENTICATION & ONBOARDING ROUTES
     // ====================================================================
-
-
     GoRoute(
       path: AppRoutes.onboardingPath,
       name: AppRoutes.onboarding,
@@ -98,7 +107,11 @@ GoRouter _createRouter() => GoRouter(
       name: AppRoutes.registration,
       builder: (context, state) => const RegistrationScreen(),
     ),
-    GoRoute(path: AppRoutes.loginPath, name: AppRoutes.login, builder: (context, state) => const LoginScreen()),
+    GoRoute(
+      path: AppRoutes.loginPath,
+      name: AppRoutes.login,
+      builder: (context, state) => const LoginScreen(),
+    ),
     GoRoute(
       path: AppRoutes.registrationConfirmationPath,
       name: AppRoutes.registrationConfirmation,
@@ -120,20 +133,50 @@ GoRouter _createRouter() => GoRouter(
         final firstName = state.uri.queryParameters['firstName'] ?? '';
         final email = state.uri.queryParameters['email'] ?? '';
         final isResetPassword = state.uri.queryParameters['isResetPassword'] == 'true';
-        return SetPasswordScreen(params: SetPasswordParams(token: token ?? "", firstName: firstName ?? "", email: email ?? "", isResetPassword: isResetPassword ?? false));
+        return SetPasswordScreen(
+          params: SetPasswordParams(
+            token: token,
+            firstName: firstName,
+            email: email,
+            isResetPassword: isResetPassword,
+          ),
+        );
       },
     ),
 
     // ====================================================================
-    // TALETIME ROUTES (Character, Story)
+    // USER ROUTES (Age Selection)
     // ====================================================================
+    GoRoute(
+      path: AppRoutes.selectAgePath,
+      name: AppRoutes.selectAge,
+      builder: (context, state) => const SelectAgeScreen(),
+    ),
+
+    // ====================================================================
+    // MAIN MENU
+    // ====================================================================
+    GoRoute(
+      path: AppRoutes.mainMenuPath,
+      name: AppRoutes.mainMenu,
+      builder: (context, state) => const MainMenuScreen(),
+    ),
+
+    // ====================================================================
+    // CHARACTER CREATION ROUTES
+    // ====================================================================
+    GoRoute(
+      path: AppRoutes.setupCharacterPath,
+      name: AppRoutes.setupCharacter,
+      builder: (context, state) => const SetupCharacterScreen(),
+    ),
     GoRoute(
       path: AppRoutes.selectCharacterPath,
       name: AppRoutes.selectCharacter,
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>?;
         if (extra == null) {
-          return const PlaceholderScreen(routeName: 'Select Character Error');
+          return const PlaceholderScreen(routeName: 'Select Character Error - Missing data');
         }
         return SelectCharacterScreen(
           characterName: extra['name'] as String,
@@ -142,6 +185,66 @@ GoRouter _createRouter() => GoRouter(
           colors: List<String>.from(extra['colors'] ?? []),
         );
       },
+    ),
+
+    // ====================================================================
+    // STORY CREATION ROUTES
+    // ====================================================================
+    GoRoute(
+      path: AppRoutes.storySetupPath,
+      name: AppRoutes.storySetup,
+      builder: (context, state) {
+        final character = state.extra as Character?;
+        if (character == null) {
+          return const PlaceholderScreen(routeName: 'Story Setup Error - No Character');
+        }
+        return SetupStorySettingScreen(character: character);
+      },
+    ),
+    GoRoute(
+      path: '/story/setup-storyline',
+      name: 'setupStoryline',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        if (extra == null) {
+          return const PlaceholderScreen(routeName: 'Setup Storyline Error - Missing data');
+        }
+        return SetupStorylineScreen(
+          character: extra['character'] as Character,
+          setting: extra['setting'] as String,
+        );
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.storyTalePath,
+      name: AppRoutes.storyTale,
+      builder: (context, state) {
+        final story = state.extra as Story?;
+        if (story == null) {
+          return const PlaceholderScreen(routeName: 'Story Tale Error - No Story');
+        }
+        return StoryTaleScreen(story: story);
+      },
+    ),
+    GoRoute(
+      path: '/story/end',
+      name: 'storyEnd',
+      builder: (context, state) {
+        final story = state.extra as Story?;
+        if (story == null) {
+          return const PlaceholderScreen(routeName: 'Story End Error - No Story');
+        }
+        return StoryEndShareScreen(story: story);
+      },
+    ),
+
+    // ====================================================================
+    // STORY LIBRARY ROUTES
+    // ====================================================================
+    GoRoute(
+      path: AppRoutes.savedStoriesPath,
+      name: AppRoutes.savedStories,
+      builder: (context, state) => const SavedStoryScreen(),
     ),
     GoRoute(
       path: AppRoutes.storyViewerPath,
@@ -156,80 +259,24 @@ GoRouter _createRouter() => GoRouter(
     ),
 
     // ====================================================================
-    // MAIN APP SHELL (with bottom navigation and state preservation)
+    // SETTINGS ROUTES
     // ====================================================================
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) {
-        return HomeScreen(navigationShell: navigationShell);
-      },
-      branches: [
-        // Branch 0: Deals
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.dealsPath,
-              name: AppRoutes.deals,
-              builder: (context, state) => const PlaceholderScreen(routeName: 'Deals'),
-              routes: [
-                // Child route: Product List (accessed from deals)
-                GoRoute(
-                  path: 'offer-list',
-                  name: AppRoutes.offerList,
-                  builder: (context, state) {
-                    return PlaceholderScreen(routeName: 'offer-list');
-                  },
-                ),
-              ],
-            ),
-          ],
+    GoRoute(
+      path: AppRoutes.settingsPath,
+      name: AppRoutes.settings,
+      builder: (context, state) => const SettingsScreen(),
+      routes: [
+        GoRoute(
+          path: 'account',
+          name: AppRoutes.account,
+          builder: (context, state) => const UserAccountScreen(),
         ),
-
-        // Branch 1: Search
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.searchPath,
-              name: AppRoutes.search,
-              builder: (context, state) => const PlaceholderScreen(routeName: 'search'),
-            ),
-          ],
-        ),
-
-        // Branch 2: Saved Searches
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.savedSearchesPath,
-              name: AppRoutes.savedSearches,
-              builder: (context, state) => const PlaceholderScreen(routeName: 'Saved search'),
-            ),
-          ],
-        ),
-
-        // Branch 3: Settings
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.settingsPath,
-              name: AppRoutes.settings,
-              builder: (context, state) => const SettingsScreen(),
-              routes: [
-                GoRoute(
-                  path: AppRoutes.accountPath,
-                  name: AppRoutes.account,
-                  builder: (context, state) => const UserAccountScreen(),
-                ),
-                GoRoute(
-                  path: AppRoutes.developerOptionsPath,
-                  name: AppRoutes.developerOptions,
-                  builder: (context, state) => const DeveloperOptionsScreen(),
-                ),
-              ],
-            ),
-          ],
+        GoRoute(
+          path: 'developer-options',
+          name: AppRoutes.developerOptions,
+          builder: (context, state) => const DeveloperOptionsScreen(),
         ),
       ],
     ),
-
   ],
 );
