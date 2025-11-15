@@ -1,4 +1,4 @@
-TASK=Phase 8: Build help tooltips and visual instructions for first-time users
+TASK=Phase 8: Ensure all UI components use consistent theming
 COMPLETED=true
 EXIT=false
-NEXT=Phase 8: Add sound effects toggle in settings (optional feature)
+NEXT=Add sound effects toggle in settings (optional feature) OR Implement dynamic text size adjustment based on age group

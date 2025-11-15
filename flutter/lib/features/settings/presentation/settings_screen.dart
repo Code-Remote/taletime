@@ -29,12 +29,14 @@ class _SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return BlocPresentationListener<SettingsCubit, SettingsEvent>(
       listener: _handleSettingsEvent,
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: theme.colorScheme.background,
             body: _SettingsView(state: state),
           );
         },
@@ -200,6 +202,10 @@ class _HeaderBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final overlayColor = theme.colorScheme.surface.withOpacity(0.7);
+    final textColor = theme.colorScheme.onSurface;
+
     return Container(
       height: 200,
       width: double.infinity,
@@ -209,7 +215,7 @@ class _HeaderBanner extends StatelessWidget {
           fit: BoxFit.cover,
         ),
         borderRadius: BorderRadius.circular(16),
-        color: AppColors.borderPrimary,
+        color: theme.colorScheme.primaryContainer,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -219,7 +225,7 @@ class _HeaderBanner extends StatelessWidget {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.4),
+                color: overlayColor,
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
@@ -231,33 +237,33 @@ class _HeaderBanner extends StatelessWidget {
                 children: [
                   Text(
                     "Greeting text",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
-                      color: Colors.white,
+                      color: textColor,
                       height: 1.33,
                     ),
                     textAlign: TextAlign.center,
                   ),
                   if (isUnknown)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
                       child: SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(textColor),
                         ),
                       ),
                     )
                   else if (showUserName && userName != null)
                     Text(
                       userName!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w500,
-                        color: Colors.white,
+                        color: textColor,
                         height: 1.33,
                       ),
                       textAlign: TextAlign.center,
@@ -272,12 +278,12 @@ class _HeaderBanner extends StatelessWidget {
                 right: 12,
                 child: Text(
                   appVersion!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w400,
-                    color: Colors.white,
+                    color: textColor.withOpacity(0.5),
                     height: 1.2,
-                  ).copyWith(color: Colors.white.withValues(alpha: 0.4)),
+                  ),
                 ),
               ),
           ],
@@ -328,7 +334,7 @@ class _SettingsMenuItems extends StatelessWidget {
                   label: const Text('Retry'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.brandPrimary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   ),
                 ),
@@ -437,7 +443,9 @@ class _SettingsMenuItems extends StatelessWidget {
               Navigator.of(dialogContext).pop();
               context.read<SettingsCubit>().clearAllLocalData();
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
             child: const Text('Clear All'),
           ),
         ],
