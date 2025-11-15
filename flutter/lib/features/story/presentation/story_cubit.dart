@@ -37,7 +37,7 @@ class StoryCubit extends Cubit<StoryState>
       ));
     } else {
       safeEmit(state.copyWith(isLoading: false));
-      safeEmitPresentation(StoryErrorEvent(result.exception));
+      safeEmitPresentation(StoryEventError(result.exception));
     }
   }
 

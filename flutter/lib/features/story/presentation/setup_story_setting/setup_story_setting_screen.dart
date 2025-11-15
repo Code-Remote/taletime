@@ -178,11 +178,11 @@ class _SetupStorySettingScreen extends StatelessWidget {
 
   void _handleEvent(BuildContext context, SetupStorySettingEvent event) {
     switch (event) {
-      case SetupStorySettingErrorEvent(:final exception):
+      case SetupStorySettingEventError(:final exception):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(exception.getErrorMessage())),
         );
-      case NavigateToStoryLineSetup(:final setting):
+      case SetupStorySettingEventNavigateToStoryLineSetup(:final setting):
         // Navigate to story line setup screen with the selected setting
         context.push('/story/setup-storyline', extra: setting);
     }

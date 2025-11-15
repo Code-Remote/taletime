@@ -9,15 +9,15 @@ sealed class SetupStorySettingEvent {
 }
 
 /// Error event for showing exceptions to the user
-class SetupStorySettingErrorEvent extends SetupStorySettingEvent {
-  const SetupStorySettingErrorEvent(this.exception);
+class SetupStorySettingEventError extends SetupStorySettingEvent {
+  const SetupStorySettingEventError(this.exception);
 
   final AppException exception;
 }
 
 /// Navigate to story line setup with selected setting
-class NavigateToStoryLineSetup extends SetupStorySettingEvent {
-  const NavigateToStoryLineSetup({required this.setting});
+class SetupStorySettingEventNavigateToStoryLineSetup extends SetupStorySettingEvent {
+  const SetupStorySettingEventNavigateToStoryLineSetup({required this.setting});
 
   final StorySetting setting;
 }

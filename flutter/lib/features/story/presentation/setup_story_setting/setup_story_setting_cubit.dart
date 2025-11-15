@@ -40,7 +40,7 @@ class SetupStorySettingCubit extends Cubit<SetupStorySettingState>
     final userResult = await _userRepository.getUser();
     if (userResult.isFailure) {
       safeEmit(state.copyWith(isLoading: false));
-      safeEmitPresentation(SetupStorySettingErrorEvent(userResult.error!));
+      safeEmitPresentation(SetupStorySettingEventError(userResult.error!));
       return;
     }
 
@@ -86,7 +86,7 @@ class SetupStorySettingCubit extends Cubit<SetupStorySettingState>
   void handleContinueTap() {
     if (state.selectedSetting != null) {
       safeEmitPresentation(
-        NavigateToStoryLineSetup(setting: state.selectedSetting!),
+        SetupStorySettingEventNavigateToStoryLineSetup(setting: state.selectedSetting!),
       );
     }
   }

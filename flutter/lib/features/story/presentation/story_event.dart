@@ -9,8 +9,8 @@ sealed class StoryEvent {
 }
 
 /// Error event for showing exceptions to the user
-class StoryErrorEvent extends StoryEvent {
-  const StoryErrorEvent(this.exception);
+class StoryEventError extends StoryEvent {
+  const StoryEventError(this.exception);
 
   final AppException exception;
 }

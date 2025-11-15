@@ -97,7 +97,7 @@ class _StoryScreen extends StatelessWidget {
 
   void _handleEvent(BuildContext context, StoryEvent event) {
     switch (event) {
-      case StoryErrorEvent(:final exception):
+      case StoryEventError(:final exception):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(exception.getErrorMessage())),
         );

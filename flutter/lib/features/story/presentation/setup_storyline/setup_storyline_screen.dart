@@ -69,14 +69,14 @@ class _SetupStorylineScreen extends StatelessWidget {
 
   void _handleEvent(BuildContext context, SetupStorylineEvent event) {
     switch (event) {
-      case SetupStorylineErrorEvent(:final exception):
+      case SetupStorylineEventError(:final exception):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(exception.getErrorMessage()),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
-      case SetupStorylineNavigateToStoryGeneration():
+      case SetupStorylineEventNavigateToStoryGeneration():
         // TODO: Navigate to story generation screen
         // context.go('/story/generate');
         ScaffoldMessenger.of(context).showSnackBar(
@@ -85,7 +85,7 @@ class _SetupStorylineScreen extends StatelessWidget {
             backgroundColor: Theme.of(context).colorScheme.tertiary,
           ),
         );
-      case SetupStorylineSavedSuccessfully():
+      case SetupStorylineEventSavedSuccessfully():
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Saved successfully')),
         );

@@ -9,18 +9,18 @@ sealed class SetupStorylineEvent {
 }
 
 /// Error event for showing exceptions to the user
-class SetupStorylineErrorEvent extends SetupStorylineEvent {
-  const SetupStorylineErrorEvent(this.exception);
+class SetupStorylineEventError extends SetupStorylineEvent {
+  const SetupStorylineEventError(this.exception);
 
   final AppException exception;
 }
 
 // Example: Additional events
-class SetupStorylineSavedSuccessfully extends SetupStorylineEvent {
-  const SetupStorylineSavedSuccessfully();
+class SetupStorylineEventSavedSuccessfully extends SetupStorylineEvent {
+  const SetupStorylineEventSavedSuccessfully();
 }
 
 /// Event to navigate to story generation
-class SetupStorylineNavigateToStoryGeneration extends SetupStorylineEvent {
-  const SetupStorylineNavigateToStoryGeneration();
+class SetupStorylineEventNavigateToStoryGeneration extends SetupStorylineEvent {
+  const SetupStorylineEventNavigateToStoryGeneration();
 }

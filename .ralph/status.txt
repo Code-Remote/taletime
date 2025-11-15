@@ -1,4 +1,0 @@
-TASK=Phase 4: Apply theming to all story creation UI components
-COMPLETED=true
-EXIT=false
-NEXT=Phase 4: Apply quality rules to all implementations

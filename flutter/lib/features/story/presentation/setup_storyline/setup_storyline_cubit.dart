@@ -38,7 +38,7 @@ class SetupStorylineCubit extends Cubit<SetupStorylineState>
 
     if (templatesResult.isFailure) {
       safeEmit(state.copyWith(isLoading: false));
-      safeEmitPresentation(SetupStorylineErrorEvent(templatesResult.exception!));
+      safeEmitPresentation(SetupStorylineEventError(templatesResult.exception!));
       return;
     }
 
@@ -50,7 +50,7 @@ class SetupStorylineCubit extends Cubit<SetupStorylineState>
 
     if (availableTemplates.isEmpty) {
       safeEmit(state.copyWith(isLoading: false));
-      safeEmitPresentation(SetupStorylineErrorEvent(
+      safeEmitPresentation(SetupStorylineEventError(
         AppException(message: 'No story templates available')
       ));
       return;
@@ -93,13 +93,13 @@ class SetupStorylineCubit extends Cubit<SetupStorylineState>
   /// Navigate to next step
   void handleStartAdventureTap() {
     if (!_storyCreationService.isReadyForStoryCreation) {
-      safeEmitPresentation(SetupStorylineErrorEvent(
+      safeEmitPresentation(SetupStorylineEventError(
         AppException(message: 'Please complete all story details')
       ));
       return;
     }
 
     // Navigate to story generation screen
-    safeEmitPresentation(SetupStorylineNavigateToStoryGeneration());
+    safeEmitPresentation(SetupStorylineEventNavigateToStoryGeneration());
   }
 }
