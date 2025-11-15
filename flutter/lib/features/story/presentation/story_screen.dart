@@ -52,8 +52,10 @@ class _StoryScreen extends StatelessWidget {
 
           final currentPage = story.pages[state.currentPageIndex];
 
+          final theme = Theme.of(context);
+
           return Scaffold(
-            backgroundColor: Colors.black,
+            backgroundColor: theme.colorScheme.surface,
             body: Stack(
               children: [
                 // Full screen story image
@@ -117,6 +119,8 @@ class _StoryImageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return SizedBox.expand(
       child: imageUrl != null
           ? Image.network(
@@ -130,28 +134,28 @@ class _StoryImageView extends StatelessWidget {
                         ? loadingProgress.cumulativeBytesLoaded /
                             loadingProgress.expectedTotalBytes!
                         : null,
-                    color: Colors.white,
+                    color: theme.colorScheme.primary,
                   ),
                 );
               },
               errorBuilder: (context, error, stackTrace) => Container(
-                color: Colors.grey[900],
-                child: const Center(
+                color: theme.colorScheme.surfaceContainerHighest,
+                child: Center(
                   child: Icon(
                     Icons.broken_image_outlined,
                     size: 64,
-                    color: Colors.white54,
+                    color: theme.colorScheme.onSurface.withOpacity(0.5),
                   ),
                 ),
               ),
             )
           : Container(
-              color: Colors.grey[900],
-              child: const Center(
+              color: theme.colorScheme.surfaceContainerHighest,
+              child: Center(
                 child: Icon(
                   Icons.image_outlined,
                   size: 64,
-                  color: Colors.white54,
+                  color: theme.colorScheme.onSurface.withOpacity(0.5),
                 ),
               ),
             ),
@@ -180,11 +184,11 @@ class _TextBalloonOverlay extends StatelessWidget {
         ),
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.95),
+          color: theme.colorScheme.surface.withOpacity(0.95),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
+              color: theme.colorScheme.shadow.withOpacity(0.3),
               blurRadius: 20,
               offset: const Offset(0, 4),
             ),
@@ -193,7 +197,7 @@ class _TextBalloonOverlay extends StatelessWidget {
         child: Text(
           text,
           style: theme.textTheme.bodyLarge?.copyWith(
-            color: Colors.black87,
+            color: theme.colorScheme.onSurface,
             height: 1.5,
             fontSize: 18,
           ),
@@ -222,6 +226,8 @@ class _TopControlsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Positioned(
       top: 0,
       left: 0,
@@ -237,7 +243,7 @@ class _TopControlsBar extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withValues(alpha: 0.7),
+                theme.colorScheme.surface.withOpacity(0.7),
                 Colors.transparent,
               ],
             ),
@@ -248,7 +254,7 @@ class _TopControlsBar extends StatelessWidget {
               // Close button
               IconButton(
                 onPressed: onClose,
-                icon: const Icon(Icons.close, color: Colors.white),
+                icon: Icon(Icons.close, color: theme.colorScheme.onSurface),
                 tooltip: "Close",
               ),
 
@@ -259,15 +265,14 @@ class _TopControlsBar extends StatelessWidget {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.5),
+                  color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.8),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   "Page $pageNumber of $totalPages",
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
                   ),
                 ),
               ),
@@ -279,7 +284,7 @@ class _TopControlsBar extends StatelessWidget {
                   isTextVisible
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
-                  color: Colors.white,
+                  color: theme.colorScheme.onSurface,
                 ),
                 tooltip: isTextVisible ? "Hide text" : "Show text",
               ),
@@ -307,6 +312,8 @@ class _NavigationButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Positioned(
       left: 0,
       right: 0,
@@ -321,8 +328,11 @@ class _NavigationButtons extends StatelessWidget {
               if (canGoBack)
                 FloatingActionButton(
                   onPressed: onPrevious,
-                  backgroundColor: Colors.white,
-                  child: const Icon(Icons.arrow_back, color: Colors.black87),
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
                 )
               else
                 const SizedBox(width: 56), // Placeholder for alignment
@@ -331,8 +341,11 @@ class _NavigationButtons extends StatelessWidget {
               if (canGoForward)
                 FloatingActionButton(
                   onPressed: onNext,
-                  backgroundColor: Colors.white,
-                  child: const Icon(Icons.arrow_forward, color: Colors.black87),
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  child: Icon(
+                    Icons.arrow_forward,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
                 )
               else
                 const SizedBox(width: 56), // Placeholder for alignment

@@ -80,9 +80,9 @@ class _SetupStorylineScreen extends StatelessWidget {
         // TODO: Navigate to story generation screen
         // context.go('/story/generate');
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Ready to generate your story!'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: const Text('Ready to generate your story!'),
+            backgroundColor: Theme.of(context).colorScheme.tertiary,
           ),
         );
       case SetupStorylineSavedSuccessfully():
