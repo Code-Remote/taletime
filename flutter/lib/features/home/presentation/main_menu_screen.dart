@@ -1,75 +1,139 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:taletime/core/presentation/theme/theme.dart';
+import 'package:taletime/core/presentation/widgets/help_button.dart';
+import 'package:taletime/core/presentation/widgets/tutorial_content.dart';
+import 'package:taletime/core/utils/age_helper.dart';
 import 'package:taletime/routing/app_routes.dart';
 
 /// Main menu screen - the hub for TaleTime navigation
 /// Provides access to Create Story, Saved Stories, and Settings
-class MainMenuScreen extends StatelessWidget {
+class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
+
+  @override
+  State<MainMenuScreen> createState() => _MainMenuScreenState();
+}
+
+class _MainMenuScreenState extends State<MainMenuScreen> {
+  final GlobalKey _createStoryKey = GlobalKey();
+  final GlobalKey _savedStoriesKey = GlobalKey();
+  AgeGroup _ageGroup = AgeGroup.middle;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAgeGroup();
+  }
+
+  Future<void> _loadAgeGroup() async {
+    final ageGroup = await AgeHelper.getCurrentAgeGroup();
+    setState(() {
+      _ageGroup = ageGroup;
+      _isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AgeGroupColors>()!;
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // TaleTime Logo/Title
-                _buildTitle(context, colors),
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
-                const SizedBox(height: AppSpacing.xl * 2),
+    return TutorialManager(
+      screenId: TutorialScreens.mainMenu,
+      ageGroup: _ageGroup,
+      tutorialSteps: TutorialContent.getMainMenuTutorial(
+        _ageGroup,
+        _createStoryKey,
+        _savedStoriesKey,
+      ),
+      child: Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              // Main content
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // TaleTime Logo/Title
+                      _buildTitle(context, colors),
 
-                // Create New Story Button
-                _MenuButton(
-                  icon: Icons.auto_stories,
-                  label: 'Create New Story',
-                  onTap: () => context.pushNamed(AppRoutes.setupCharacter),
-                  colors: colors,
-                  gradient: LinearGradient(
-                    colors: [colors.primary, colors.primaryVariant],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                      const SizedBox(height: AppSpacing.xl * 2),
+
+                      // Create New Story Button
+                      _MenuButton(
+                        key: _createStoryKey,
+                        icon: Icons.auto_stories,
+                        label: 'Create New Story',
+                        onTap: () => context.pushNamed(AppRoutes.setupCharacter),
+                        colors: colors,
+                        gradient: LinearGradient(
+                          colors: [colors.primary, colors.primaryVariant],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+
+                      const SizedBox(height: AppSpacing.lg),
+
+                      // Saved Stories Button
+                      _MenuButton(
+                        key: _savedStoriesKey,
+                        icon: Icons.collections_bookmark,
+                        label: 'Saved Stories',
+                        onTap: () => context.pushNamed(AppRoutes.savedStories),
+                        colors: colors,
+                        gradient: LinearGradient(
+                          colors: [colors.secondary, colors.secondaryVariant],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+
+                      const SizedBox(height: AppSpacing.lg),
+
+                      // Settings Button
+                      _MenuButton(
+                        icon: Icons.settings,
+                        label: 'Settings',
+                        onTap: () => context.pushNamed(AppRoutes.settings),
+                        colors: colors,
+                        gradient: LinearGradient(
+                          colors: [colors.accent, colors.accent.withOpacity(0.7)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
 
-                const SizedBox(height: AppSpacing.lg),
-
-                // Saved Stories Button
-                _MenuButton(
-                  icon: Icons.collections_bookmark,
-                  label: 'Saved Stories',
-                  onTap: () => context.pushNamed(AppRoutes.savedStories),
-                  colors: colors,
-                  gradient: LinearGradient(
-                    colors: [colors.secondary, colors.secondaryVariant],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              // Help button in top right
+              Positioned(
+                top: AppSpacing.md,
+                right: AppSpacing.md,
+                child: HelpButton(
+                  screenId: TutorialScreens.mainMenu,
+                  ageGroup: _ageGroup,
+                  tutorialSteps: TutorialContent.getMainMenuTutorial(
+                    _ageGroup,
+                    _createStoryKey,
+                    _savedStoriesKey,
                   ),
                 ),
-
-                const SizedBox(height: AppSpacing.lg),
-
-                // Settings Button
-                _MenuButton(
-                  icon: Icons.settings,
-                  label: 'Settings',
-                  onTap: () => context.pushNamed(AppRoutes.settings),
-                  colors: colors,
-                  gradient: LinearGradient(
-                    colors: [colors.accent, colors.accent.withOpacity(0.7)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -116,6 +180,7 @@ class _MenuButton extends StatefulWidget {
   final Gradient gradient;
 
   const _MenuButton({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,

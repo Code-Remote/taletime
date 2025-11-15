@@ -1,4 +1,4 @@
-TASK=Phase 8: Create error states with child-friendly messages and illustrations
+TASK=Phase 8: Build help tooltips and visual instructions for first-time users
 COMPLETED=true
 EXIT=false
-NEXT=Phase 8: Build help tooltips and visual instructions for first-time users
+NEXT=Phase 8: Add sound effects toggle in settings (optional feature)
