@@ -6,6 +6,7 @@ import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/utils/age_content_filter.dart';
 import 'package:taletime/core/utils/text_validator.dart';
+import 'package:taletime/core/utils/ai_retry_strategy.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 
 /// Service for Firebase AI integration
@@ -82,29 +83,30 @@ class FirebaseAIService {
     required AgeGroup ageGroup,
   }) async {
     try {
-      final prompt = _buildCharacterNamePrompt(
-        type: type,
-        traits: traits,
-        ageGroup: ageGroup,
-      );
-
-      final content = [Content.text(prompt)];
-      final response = await _textModel.generateContent(content);
-
-      if (response.text == null) {
-        return Result.failure(
-          AppException(message: 'Failed to generate character names'),
+      // Use retry strategy for AI generation
+      final names = await AIRetryStrategy.executeWithRetry(() async {
+        final prompt = _buildCharacterNamePrompt(
+          type: type,
+          traits: traits,
+          ageGroup: ageGroup,
         );
-      }
 
-      // Parse the response to extract names
-      final names = _parseCharacterNames(response.text!);
+        final content = [Content.text(prompt)];
+        final response = await _textModel.generateContent(content);
 
-      if (names.isEmpty) {
-        return Result.failure(
-          AppException(message: 'No valid names generated'),
-        );
-      }
+        if (response.text == null) {
+          throw AppException(message: 'Failed to generate character names');
+        }
+
+        // Parse the response to extract names
+        final parsedNames = _parseCharacterNames(response.text!);
+
+        if (parsedNames.isEmpty) {
+          throw AppException(message: 'No valid names generated');
+        }
+
+        return parsedNames;
+      });
 
       return Result.success(names);
     } catch (e) {
@@ -128,44 +130,46 @@ class FirebaseAIService {
     String? previousChoice,
   }) async {
     try {
-      final prompt = _buildStoryContentPrompt(
-        characterName: characterName,
-        characterType: characterType,
-        traits: traits,
-        setting: setting,
-        storyTemplate: storyTemplate,
-        pageNumber: pageNumber,
-        ageGroup: ageGroup,
-        previousChoice: previousChoice,
-      );
-
-      final content = [Content.text(prompt)];
-      final response = await _textModel.generateContent(content);
-
-      if (response.text == null) {
-        return Result.failure(
-          AppException(message: 'Failed to generate story content'),
+      // Use retry strategy for AI generation
+      final content = await AIRetryStrategy.executeWithRetry(() async {
+        final prompt = _buildStoryContentPrompt(
+          characterName: characterName,
+          characterType: characterType,
+          traits: traits,
+          setting: setting,
+          storyTemplate: storyTemplate,
+          pageNumber: pageNumber,
+          ageGroup: ageGroup,
+          previousChoice: previousChoice,
         );
-      }
 
-      // Filter content for age appropriateness
-      var filteredContent = _filterContentForAge(response.text!, ageGroup);
+        final contentList = [Content.text(prompt)];
+        final response = await _textModel.generateContent(contentList);
 
-      // Validate text meets length and complexity requirements
-      final validationResult = TextValidator.validate(filteredContent, ageGroup);
+        if (response.text == null) {
+          throw AppException(message: 'Failed to generate story content');
+        }
 
-      // If text is too long, truncate it intelligently
-      if (!validationResult.lengthValid && validationResult.wordCount > AgeContentFilter.getStoryConfig(ageGroup).maxTextLength) {
-        filteredContent = TextValidator.truncateToLength(filteredContent, ageGroup);
-      }
+        // Filter content for age appropriateness
+        var filteredContent = _filterContentForAge(response.text!, ageGroup);
 
-      // If text is too short or has other issues, log warning but still return
-      // (In production, you might want to retry generation)
-      if (!validationResult.isValid) {
-        print('Warning: Generated content validation issues: ${validationResult.getIssuesDescription()}');
-      }
+        // Validate text meets length and complexity requirements
+        final validationResult = TextValidator.validate(filteredContent, ageGroup);
 
-      return Result.success(filteredContent);
+        // If text is too long, truncate it intelligently
+        if (!validationResult.lengthValid && validationResult.wordCount > AgeContentFilter.getStoryConfig(ageGroup).maxTextLength) {
+          filteredContent = TextValidator.truncateToLength(filteredContent, ageGroup);
+        }
+
+        // If text is too short or has other issues, log warning but still return
+        if (!validationResult.isValid) {
+          print('Warning: Generated content validation issues: ${validationResult.getIssuesDescription()}');
+        }
+
+        return filteredContent;
+      });
+
+      return Result.success(content);
     } catch (e) {
       return Result.failure(
         AppException(
@@ -303,31 +307,32 @@ Output only the story text for this page, with no formatting, numbering, or meta
     required bool isReference,
   }) async {
     try {
-      final prompt = _buildCharacterImagePrompt(
-        characterName: characterName,
-        characterType: characterType,
-        traits: traits,
-        colors: colors,
-        ageGroup: ageGroup,
-        isReference: isReference,
-      );
-
-      // Generate image using Imagen model
-      final response = await _imagenModel.generateImages(prompt);
-
-      if (response.images.isEmpty) {
-        return Result.failure(
-          AppException(
-            message: response.filteredReason ?? 'No images were generated',
-          ),
+      // Use retry strategy for AI generation
+      final base64Image = await AIRetryStrategy.executeWithRetry(() async {
+        final prompt = _buildCharacterImagePrompt(
+          characterName: characterName,
+          characterType: characterType,
+          traits: traits,
+          colors: colors,
+          ageGroup: ageGroup,
+          isReference: isReference,
         );
-      }
 
-      // Get the first generated image
-      final imageBytes = response.images.first.bytesBase64Encoded;
+        // Generate image using Imagen model
+        final response = await _imagenModel.generateImages(prompt);
 
-      // Convert to base64 string for storage
-      final base64Image = _bytesToBase64(imageBytes);
+        if (response.images.isEmpty) {
+          throw AppException(
+            message: response.filteredReason ?? 'No images were generated',
+          );
+        }
+
+        // Get the first generated image
+        final imageBytes = response.images.first.bytesBase64Encoded;
+
+        // Convert to base64 string for storage
+        return _bytesToBase64(imageBytes);
+      });
 
       return Result.success(base64Image);
     } catch (e) {
@@ -350,53 +355,54 @@ Output only the story text for this page, with no formatting, numbering, or meta
     required AgeGroup ageGroup,
   }) async {
     try {
-      // Convert base64 reference image back to bytes
-      final referenceBytes = _base64ToBytes(characterReferenceBase64);
+      // Use retry strategy for AI generation
+      final base64Image = await AIRetryStrategy.executeWithRetry(() async {
+        // Convert base64 reference image back to bytes
+        final referenceBytes = _base64ToBytes(characterReferenceBase64);
 
-      // Create ImagenInlineImage for subject reference
-      final referenceImage = ImagenInlineImage(
-        bytesBase64Encoded: referenceBytes,
-        mimeType: 'image/jpeg',
-      );
+        // Create ImagenInlineImage for subject reference
+        final referenceImage = ImagenInlineImage(
+          bytesBase64Encoded: referenceBytes,
+          mimeType: 'image/jpeg',
+        );
 
-      // Create subject reference for character consistency
-      final subjectReference = ImagenSubjectReference(
-        image: referenceImage,
-        referenceId: 1,
-        description: '${characterType.label} character named $characterName',
-        subjectType: _getSubjectType(characterType),
-      );
+        // Create subject reference for character consistency
+        final subjectReference = ImagenSubjectReference(
+          image: referenceImage,
+          referenceId: 1,
+          description: '${characterType.label} character named $characterName',
+          subjectType: _getSubjectType(characterType),
+        );
 
-      // Build the scene prompt with character reference
-      final scenePrompt = _buildSceneImagePrompt(
-        characterName: characterName,
-        sceneDescription: sceneDescription,
-        setting: setting,
-        ageGroup: ageGroup,
-      );
+        // Build the scene prompt with character reference
+        final scenePrompt = _buildSceneImagePrompt(
+          characterName: characterName,
+          sceneDescription: sceneDescription,
+          setting: setting,
+          ageGroup: ageGroup,
+        );
 
-      // Generate image with subject customization for consistency
-      final response = await _imagenModel.editImage(
-        [subjectReference],
-        scenePrompt,
-        config: ImagenEditingConfig(
-          editSteps: 50, // Higher quality for story scenes
-        ),
-      );
-
-      if (response.images.isEmpty) {
-        return Result.failure(
-          AppException(
-            message: response.filteredReason ?? 'No scene images were generated',
+        // Generate image with subject customization for consistency
+        final response = await _imagenModel.editImage(
+          [subjectReference],
+          scenePrompt,
+          config: ImagenEditingConfig(
+            editSteps: 50, // Higher quality for story scenes
           ),
         );
-      }
 
-      // Get the first generated image
-      final imageBytes = response.images.first.bytesBase64Encoded;
+        if (response.images.isEmpty) {
+          throw AppException(
+            message: response.filteredReason ?? 'No scene images were generated',
+          );
+        }
 
-      // Convert to base64 string for storage
-      final base64Image = _bytesToBase64(imageBytes);
+        // Get the first generated image
+        final imageBytes = response.images.first.bytesBase64Encoded;
+
+        // Convert to base64 string for storage
+        return _bytesToBase64(imageBytes);
+      });
 
       return Result.success(base64Image);
     } catch (e) {
@@ -419,27 +425,28 @@ Output only the story text for this page, with no formatting, numbering, or meta
     required AgeGroup ageGroup,
   }) async {
     try {
-      final prompt = _buildEventPrompt(
-        characterName: characterName,
-        characterType: characterType,
-        traits: traits,
-        setting: setting,
-        currentSituation: currentSituation,
-        eventNumber: eventNumber,
-        ageGroup: ageGroup,
-      );
-
-      final content = [Content.text(prompt)];
-      final response = await _textModel.generateContent(content);
-
-      if (response.text == null) {
-        return Result.failure(
-          AppException(message: 'Failed to generate story event'),
+      // Use retry strategy for AI generation
+      final eventData = await AIRetryStrategy.executeWithRetry(() async {
+        final prompt = _buildEventPrompt(
+          characterName: characterName,
+          characterType: characterType,
+          traits: traits,
+          setting: setting,
+          currentSituation: currentSituation,
+          eventNumber: eventNumber,
+          ageGroup: ageGroup,
         );
-      }
 
-      // Parse the event from response
-      final eventData = _parseEventResponse(response.text!, ageGroup);
+        final content = [Content.text(prompt)];
+        final response = await _textModel.generateContent(content);
+
+        if (response.text == null) {
+          throw AppException(message: 'Failed to generate story event');
+        }
+
+        // Parse the event from response
+        return _parseEventResponse(response.text!, ageGroup);
+      });
 
       return Result.success(eventData);
     } catch (e) {

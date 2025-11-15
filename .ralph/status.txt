@@ -1,4 +1,4 @@
-TASK=Phase 9: Build integration tests for complete flows
+TASK=Phase 9: Implement retry logic for AI failures
 COMPLETED=true
 EXIT=false
-NEXT=Phase 9: Test with different age groups OR Phase 8: Polish animations and transitions OR Phase 10: Final MVP Review
+NEXT=Phase 9: Add fallback content for errors

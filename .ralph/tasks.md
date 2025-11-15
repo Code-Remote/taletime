@@ -122,7 +122,7 @@
 - [x] Build integration tests for complete flows - COMPLETED: Created comprehensive integration tests (15 tests, all passing) in test/integration/complete_user_flows_test.dart covering: First-time user journey (age selection → character creation → story creation → completion), Returning user journey (saved stories → view → delete → share), Story choice and branching, Multi-story management (create/sort/filter multiple stories), Settings and theme changes, Error handling and edge cases, Happy ending requirements. Tests verify complete user flows work end-to-end across multiple features.
 - [ ] Test with different age groups
 - [ ] Optimize image loading and caching
-- [ ] Implement retry logic for AI failures
+- [x] Implement retry logic for AI failures - COMPLETED: Created AIRetryStrategy utility (lib/core/utils/ai_retry_strategy.dart) with exponential backoff retry logic (max 3 attempts, 2s base delay). Updated FirebaseAIService to wrap all 5 AI generation methods (generateCharacterNames, generateStoryContent, generateCharacterImage, generateStorySceneImage, generateStoryEvent) with retry logic. Created comprehensive unit tests (15 tests, all passing) in test/core/utils/ai_retry_strategy_test.dart covering: successful operations, retry on failure, max retries exceeded, exponential backoff, custom parameters, different exception types, and real-world scenarios (network failures, API rate limiting). Retry logic improves reliability of AI-powered features by handling transient failures gracefully.
 - [ ] Add fallback content for errors
 - [ ] Performance testing and optimization
 
