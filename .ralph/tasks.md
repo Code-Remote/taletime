@@ -75,7 +75,7 @@
 - [x] Add loading states during AI generation and story updates (isGeneratingImage and isRegeneratingStory flags)
 - [x] Apply theming to story reader UI components
 - [x] Apply WIDGET_RULES.md and CUBIT_RULES.md (verified - implementation follows quality standards)
-- [ ] Fix firebase_ai package API compatibility issues
+- [x] Fix firebase_ai package API compatibility issues - Fixed FirebaseVertexAI to FirebaseAI, added third parameter to SafetySetting constructors, changed ImagenAspectRatio.ratio16x9 to landscape16x9, fixed ImagenInlineImage API usage
 - [ ] Test complete story flow with events and choice branching
 
 ## Phase 6: Story Management 💾 MEDIUM PRIORITY

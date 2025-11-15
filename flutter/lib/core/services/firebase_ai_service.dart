@@ -1,14 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:firebase_ai/firebase_ai.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
 import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/utils/age_content_filter.dart';
 import 'package:taletime/core/utils/text_validator.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
-import 'package:taletime/features/user/domain/entities/user_entity.dart';
 
 /// Service for Firebase AI integration
 /// Handles AI-powered content generation including:
@@ -18,7 +16,7 @@ import 'package:taletime/features/user/domain/entities/user_entity.dart';
 class FirebaseAIService {
   FirebaseAIService();
 
-  late final FirebaseVertexAI _vertexAI;
+  late final FirebaseAI _firebaseAI;
   late final GenerativeModel _textModel;
   late final ImagenModel _imagenModel;
   static const String _imagenModelName = 'imagen-3.0-capability-001'; // Imagen model for consistency
@@ -26,12 +24,11 @@ class FirebaseAIService {
 
   // Initialize the service and models
   Future<void> initialize() async {
-    // Get FirebaseVertexAI instance with location
-    final ai = FirebaseAI.vertexAI(location: _vertexLocation);
-    _vertexAI = FirebaseVertexAI.instance;
+    // Get FirebaseAI instance with Vertex AI location
+    _firebaseAI = FirebaseAI.vertexAI(location: _vertexLocation);
 
     // Initialize text generation model
-    _textModel = _vertexAI.generativeModel(
+    _textModel = _firebaseAI.generativeModel(
       model: 'gemini-1.5-flash',
       generationConfig: GenerationConfig(
         temperature: 0.8,
@@ -43,28 +40,32 @@ class FirebaseAIService {
         SafetySetting(
           HarmCategory.harassment,
           HarmBlockThreshold.medium,
+          HarmBlockMethod.probability,
         ),
         SafetySetting(
           HarmCategory.hateSpeech,
           HarmBlockThreshold.medium,
+          HarmBlockMethod.probability,
         ),
         SafetySetting(
           HarmCategory.dangerousContent,
           HarmBlockThreshold.medium,
+          HarmBlockMethod.probability,
         ),
         SafetySetting(
           HarmCategory.sexuallyExplicit,
           HarmBlockThreshold.medium,
+          HarmBlockMethod.probability,
         ),
       ],
     );
 
     // Initialize Imagen model for image generation with safe settings
-    _imagenModel = ai.imagenModel(
+    _imagenModel = _firebaseAI.imagenModel(
       model: _imagenModelName,
       generationConfig: ImagenGenerationConfig(
         numberOfImages: 1,
-        aspectRatio: ImagenAspectRatio.ratio16x9,
+        aspectRatio: ImagenAspectRatio.landscape16x9,
         imageFormat: ImagenFormat.jpeg(compressionQuality: 85),
       ),
       safetySettings: ImagenSafetySettings(
@@ -323,7 +324,7 @@ Output only the story text for this page, with no formatting, numbering, or meta
       }
 
       // Get the first generated image
-      final imageBytes = response.images.first.bytes;
+      final imageBytes = response.images.first.bytesBase64Encoded;
 
       // Convert to base64 string for storage
       final base64Image = _bytesToBase64(imageBytes);
@@ -352,9 +353,15 @@ Output only the story text for this page, with no formatting, numbering, or meta
       // Convert base64 reference image back to bytes
       final referenceBytes = _base64ToBytes(characterReferenceBase64);
 
+      // Create ImagenInlineImage for subject reference
+      final referenceImage = ImagenInlineImage(
+        bytesBase64Encoded: referenceBytes,
+        mimeType: 'image/jpeg',
+      );
+
       // Create subject reference for character consistency
       final subjectReference = ImagenSubjectReference(
-        image: referenceBytes,
+        image: referenceImage,
         referenceId: 1,
         description: '${characterType.label} character named $characterName',
         subjectType: _getSubjectType(characterType),
@@ -386,7 +393,7 @@ Output only the story text for this page, with no formatting, numbering, or meta
       }
 
       // Get the first generated image
-      final imageBytes = response.images.first.bytes;
+      final imageBytes = response.images.first.bytesBase64Encoded;
 
       // Convert to base64 string for storage
       final base64Image = _bytesToBase64(imageBytes);

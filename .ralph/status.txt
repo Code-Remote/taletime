@@ -1,4 +1,4 @@
-TASK=Phase 5: Implement story regeneration from choice point onwards
+TASK=Fix firebase_ai package API compatibility issues
 COMPLETED=true
 EXIT=false
-NEXT=Phase 5: Create page flip animation between scenes OR Phase 6: Story Management
+NEXT=Test complete story flow with events and choice branching
