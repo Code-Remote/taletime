@@ -1,4 +1,4 @@
-TASK=Phase 10: Test age-appropriate content filtering
+TASK=Phase 10: Check navigation and back button behavior
 COMPLETED=true
 EXIT=false
-NEXT=Validate save/share functionality
+NEXT=Phase 10: Ensure all quality rules are applied
