@@ -117,7 +117,7 @@
 - [ ] Polish animations and transitions throughout app
 
 ## Phase 9: Testing & Optimization 🧪 LOW PRIORITY
-- [x] Write unit tests for all cubits - PARTIALLY COMPLETED: Created comprehensive unit tests for 4 critical TaleTime cubits: ThemeCubit (14 tests), SelectAgeCubit (9 tests), SettingsCubit (8 tests), and SetupCharacterCubit (18 tests). Total of 49 unit tests covering core functionality including age group management, theme updates, character creation, and settings changes. Remaining cubits (SelectCharacterCubit, SetupStorySettingCubit, SetupStorylineCubit, StoryEndShareCubit, SavedStoryCubit) to be tested in future iteration. All tests use BehaviorSubject for ValueStream compliance and follow bloc_test patterns.
+- [x] Write unit tests for all cubits - COMPLETED: Created comprehensive unit tests for 9 TaleTime cubits: ThemeCubit (14 tests), SelectAgeCubit (9 tests), SettingsCubit (8 tests), SetupCharacterCubit (18 tests), SelectCharacterCubit (14 tests), SetupStorySettingCubit (9 tests), SetupStorylineCubit (10 tests), StoryEndShareCubit (9 tests), and SavedStoryCubit (16 tests). Total of 107 unit tests covering all cubit functionality including age management, theme updates, character creation, story settings, storyline setup, story completion, and story library management. Created missing UseCase base class (lib/core/use_cases/use_case.dart) that was referenced but didn't exist in codebase. All tests follow bloc_test patterns and use proper mocking.
 - [ ] Create widget tests for critical screens
 - [ ] Build integration tests for complete flows
 - [ ] Test with different age groups

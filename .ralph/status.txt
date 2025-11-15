@@ -1,4 +1,4 @@
-TASK=Phase 9: Write unit tests for all cubits (partial)
+TASK=Phase 9: Write unit tests for all cubits (5 remaining cubits)
 COMPLETED=true
 EXIT=false
-NEXT=Complete remaining cubit tests or move to widget tests for critical screens
+NEXT=Phase 9: Create widget tests for critical screens
