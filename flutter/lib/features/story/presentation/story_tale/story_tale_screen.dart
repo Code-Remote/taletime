@@ -246,7 +246,7 @@ class _StoryTaleScreen extends StatelessWidget {
         // Loading overlay when generating images
         if (state.isGeneratingImage)
           Container(
-            color: Colors.black54,
+            color: AppColors.darkOverlay(0.54),
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -258,7 +258,7 @@ class _StoryTaleScreen extends StatelessWidget {
                   Text(
                     'Creating magic...',
                     style: AppTextStyles.createTextTheme(ageGroup).bodyLarge?.copyWith(
-                      color: Colors.white,
+                      color: AppColors.lightTextOverlay(),
                     ),
                   ),
                 ],
@@ -269,7 +269,7 @@ class _StoryTaleScreen extends StatelessWidget {
         // Loading overlay when regenerating story from choice
         if (state.isRegeneratingStory)
           Container(
-            color: Colors.black87,
+            color: AppColors.darkOverlay(0.87),
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -282,7 +282,7 @@ class _StoryTaleScreen extends StatelessWidget {
                   Text(
                     'Weaving your choice into the story...',
                     style: AppTextStyles.createTextTheme(ageGroup).headlineSmall?.copyWith(
-                      color: Colors.white,
+                      color: AppColors.lightTextOverlay(),
                       fontWeight: FontWeight.bold,
                     ),
                     textAlign: TextAlign.center,
@@ -291,7 +291,7 @@ class _StoryTaleScreen extends StatelessWidget {
                   Text(
                     'This may take a moment',
                     style: AppTextStyles.createTextTheme(ageGroup).bodyMedium?.copyWith(
-                      color: Colors.white70,
+                      color: AppColors.lightTextOverlay(0.7),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -370,7 +370,7 @@ class _StoryTaleScreen extends StatelessWidget {
                     label: Text('Complete'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colors.success,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.lightTextOverlay(),
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                     ),
                   )

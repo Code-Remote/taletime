@@ -189,10 +189,10 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> {
     final theme = Theme.of(context);
     // Use dark overlay colors for better text readability over images
     final overlayColor = colors.background.computeLuminance() > 0.5
-        ? Colors.black
+        ? AppColors.black
         : colors.surface;
     final textColor = colors.background.computeLuminance() > 0.5
-        ? Colors.white
+        ? AppColors.lightTextOverlay()
         : colors.onSurface;
 
     return Positioned(

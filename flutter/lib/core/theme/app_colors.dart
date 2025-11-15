@@ -146,6 +146,24 @@ class AppColors {
   static const Color blackOverlay = Color(0x80000000);
   static const Color whiteOverlay = Color(0x80FFFFFF);
   static const Color lightOverlay = Color(0x1A000000);
+
+  /// Get a semi-transparent dark overlay (for loading screens, modals)
+  /// Opacity parameter: 0.0 (transparent) to 1.0 (opaque)
+  static Color darkOverlay([double opacity = 0.54]) {
+    return black.withOpacity(opacity.clamp(0.0, 1.0));
+  }
+
+  /// Get a semi-transparent light overlay (for text on dark backgrounds)
+  /// Opacity parameter: 0.0 (transparent) to 1.0 (opaque)
+  static Color lightTextOverlay([double opacity = 1.0]) {
+    return white.withOpacity(opacity.clamp(0.0, 1.0));
+  }
+
+  /// Get a semi-transparent overlay for specific age group
+  static Color overlayFor(AgeGroupColors colors, {double opacity = 0.54}) {
+    // Use the onBackground color with opacity for context-aware overlays
+    return colors.onBackground.withOpacity(opacity.clamp(0.0, 1.0));
+  }
 }
 
 /// Age group specific color scheme
