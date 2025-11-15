@@ -7,6 +7,7 @@ import 'package:taletime/features/story/domain/repositories/story_repository.dar
 import 'package:taletime/features/story/domain/use_cases/generate_full_story.dart';
 import 'package:taletime/features/story/presentation/story_cubit.dart';
 import 'package:taletime/features/story/presentation/setup_storyline/setup_storyline_cubit.dart';
+import 'package:taletime/features/story/presentation/story_tale/story_tale_cubit.dart';
 import 'package:taletime/features/story/services/story_creation_service.dart';
 import 'package:taletime/core/network/api_client.dart';
 import 'package:taletime/core/services/local_storage_service.dart';
@@ -63,6 +64,13 @@ class StoryDependencies extends PackageDependencies {
       () => SetupStorylineCubit(
         repository: di(),
         storyCreationService: di(),
+      ),
+    );
+
+    // Register story tale cubit as factory
+    di.registerFactory<StoryTaleCubit>(
+      () => StoryTaleCubit(
+        repository: di(),
       ),
     );
   }
