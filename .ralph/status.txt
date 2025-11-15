@@ -1,0 +1,4 @@
+TASK=Test story setup flow with different age groups
+COMPLETED=true
+EXIT=false
+NEXT=Generate StoryTaleScreen using Mason
