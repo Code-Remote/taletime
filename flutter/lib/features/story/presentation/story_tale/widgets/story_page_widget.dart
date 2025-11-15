@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:taletime/core/presentation/widgets/age_aware_loading_widget.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/theme/app_text_styles.dart';
 import 'package:taletime/core/theme/app_spacing.dart';
@@ -37,27 +38,15 @@ class StoryPageWidget extends StatelessWidget {
   }
 
   Widget _buildStoryImage(AgeGroupColors colors) {
-    // For MVP, if no image URL, show a placeholder
+    // For MVP, if no image URL, show a placeholder with age-appropriate loading
     if (page.imageUrl == null || page.imageUrl!.isEmpty) {
       return Container(
         color: colors.cardBackground,
         child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.image_outlined,
-                size: 100,
-                color: colors.divider,
-              ),
-              SizedBox(height: AppSpacing.md),
-              Text(
-                'Image loading...',
-                style: AppTextStyles.createTextTheme(ageGroup).bodyMedium?.copyWith(
-                  color: colors.onBackground,
-                ),
-              ),
-            ],
+          child: AgeAwareLoadingWidget(
+            ageGroup: ageGroup,
+            size: 100,
+            message: 'Creating magical image...',
           ),
         ),
       );
@@ -75,11 +64,10 @@ class StoryPageWidget extends StatelessWidget {
         return Container(
           color: colors.cardBackground,
           child: Center(
-            child: CircularProgressIndicator(
-              value: loadingProgress.expectedTotalBytes != null
-                  ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
-                  : null,
-              color: colors.primary,
+            child: AgeAwareLoadingWidget(
+              ageGroup: ageGroup,
+              size: 80,
+              message: 'Loading image...',
             ),
           ),
         );

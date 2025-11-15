@@ -3,9 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bloc_presentation/bloc_presentation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:taletime/core/di/bloc_factory.dart';
+import 'package:taletime/core/domain/entities/age_group.dart';
 import 'package:taletime/core/presentation/extensions/app_exception_extensions.dart';
-import 'package:taletime/core/presentation/widgets/loading_indicator.dart';
-import 'package:taletime/core/theme/app_theme.dart';
+import 'package:taletime/core/presentation/widgets/age_aware_loading_widget.dart';
+import 'package:taletime/core/theme/theme.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:taletime/features/character/presentation/select_character/select_character_cubit.dart';
 import 'package:taletime/l10n/translation_service.dart';
@@ -120,23 +121,34 @@ class _SelectCharacterScreen extends StatelessWidget {
     AppTheme appTheme,
     String Function(String) t,
   ) {
+    // Use middle age group (6-8) as default for character generation
+    const ageGroup = AgeGroup.ages6to8;
+
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const LoadingIndicator(),
-        SizedBox(height: appTheme.spacing.large),
-        Text(
-          t('character.select.generating'),
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: appTheme.colors.textPrimary,
-              ),
+        AgeAwareLoadingWidget(
+          ageGroup: ageGroup,
+          size: 80,
+          message: t('character.select.generating'),
         ),
-        SizedBox(height: appTheme.spacing.small),
-        Text(
-          '${state.generatedCharacters.length} / 8',
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: appTheme.colors.textSecondary,
-              ),
+        SizedBox(height: AppSpacing.lg),
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: AgeGroupColors.getPrimaryColor(ageGroup, context).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(AppSpacing.md),
+          ),
+          child: Text(
+            '${state.generatedCharacters.length} / 8 ${t("character.select.charactersGenerated")}',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: AgeGroupColors.getPrimaryColor(ageGroup, context),
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
         ),
       ],
     );

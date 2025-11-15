@@ -106,7 +106,7 @@
 
 ## Phase 8: Polish & UX 🎨 LOW PRIORITY
 - [x] Refine and polish age-appropriate themes from Phase 0 - Replaced all hardcoded colors with theme-based colors in story screens (StoryTaleScreen, StoryViewerScreen, SetupStorylineScreen), added overlay color helpers to AppColors (darkOverlay, lightTextOverlay, overlayFor), verified no new compilation errors
-- [ ] Add loading animations and progress indicators using Lottie
+- [x] Add loading animations and progress indicators using Lottie - Added lottie package (3.3.2), created AgeAwareLoadingWidget with age-specific animations (3-5: bouncing circles, 6-8: spinning stars, 9-12: smooth progress), created SimpleLoadingIndicator and LoadingOverlay widgets, updated SelectCharacterScreen and StoryPageWidget to use new loading animations, created assets/animations folder for future Lottie files
 - [ ] Create error states with child-friendly messages and illustrations
 - [ ] Build help tooltips and visual instructions for first-time users
 - [ ] Add sound effects toggle in settings (optional feature)
