@@ -3,11 +3,13 @@ import 'package:taletime/core/di/package_dependencies.dart';
 import 'package:taletime/features/story/data/datasources/story_remote_datasource.dart';
 import 'package:taletime/features/story/data/datasources/story_local_datasource.dart';
 import 'package:taletime/features/story/data/repositories/story_repository_impl.dart';
+import 'package:taletime/features/story/domain/entities/story.dart';
 import 'package:taletime/features/story/domain/repositories/story_repository.dart';
 import 'package:taletime/features/story/domain/use_cases/generate_full_story.dart';
 import 'package:taletime/features/story/presentation/story_cubit.dart';
 import 'package:taletime/features/story/presentation/setup_storyline/setup_storyline_cubit.dart';
 import 'package:taletime/features/story/presentation/story_tale/story_tale_cubit.dart';
+import 'package:taletime/features/story/presentation/story_end_share/story_end_share_cubit.dart';
 import 'package:taletime/features/story/services/story_creation_service.dart';
 import 'package:taletime/core/network/api_client.dart';
 import 'package:taletime/core/services/local_storage_service.dart';
@@ -71,6 +73,14 @@ class StoryDependencies extends PackageDependencies {
     di.registerFactory<StoryTaleCubit>(
       () => StoryTaleCubit(
         repository: di(),
+      ),
+    );
+
+    // Register story end share cubit with parameter (Story)
+    di.registerFactoryParam<StoryEndShareCubit, Story>(
+      (story) => StoryEndShareCubit(
+        repository: di(),
+        story: story,
       ),
     );
   }
