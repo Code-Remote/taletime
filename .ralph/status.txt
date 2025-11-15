@@ -1,4 +1,0 @@
-TASK=Fix firebase_ai package API compatibility issues
-COMPLETED=true
-EXIT=false
-NEXT=Test complete story flow with events and choice branching

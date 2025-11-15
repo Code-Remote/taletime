@@ -211,20 +211,31 @@ class _StoryTaleScreen extends StatelessWidget {
             // Page indicator
             _buildPageIndicator(state),
 
-            // Story content
+            // Story content with page flip animation
             Expanded(
-              child: state.isCurrentPageEvent
-                  ? StoryEventWidget(
-                      page: currentPage,
-                      ageGroup: ageGroup,
-                      onChoiceSelected: (index) =>
-                          context.read<StoryTaleCubit>().handleChoiceSelected(index),
-                    )
-                  : StoryPageWidget(
-                      page: currentPage,
-                      ageGroup: ageGroup,
-                      isTextVisible: state.isTextVisible,
-                    ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 500),
+                transitionBuilder: _buildPageTransition,
+                layoutBuilder: _buildPageLayout,
+                switchInCurve: Curves.easeInOut,
+                switchOutCurve: Curves.easeInOut,
+                child: Container(
+                  // Key is essential for AnimatedSwitcher to detect changes
+                  key: ValueKey(state.currentPageIndex),
+                  child: state.isCurrentPageEvent
+                      ? StoryEventWidget(
+                          page: currentPage,
+                          ageGroup: ageGroup,
+                          onChoiceSelected: (index) =>
+                              context.read<StoryTaleCubit>().handleChoiceSelected(index),
+                        )
+                      : StoryPageWidget(
+                          page: currentPage,
+                          ageGroup: ageGroup,
+                          isTextVisible: state.isTextVisible,
+                        ),
+                ),
+              ),
             ),
 
             // Navigation buttons
@@ -377,6 +388,48 @@ class _StoryTaleScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  /// Custom page transition builder for page flip animation
+  /// Creates a horizontal slide and fade effect
+  Widget _buildPageTransition(Widget child, Animation<double> animation) {
+    // Slide transition from right to left (like turning a page)
+    final slideAnimation = Tween<Offset>(
+      begin: const Offset(1.0, 0.0), // Start from right
+      end: Offset.zero, // End at center
+    ).animate(CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeInOut,
+    ));
+
+    // Fade transition for smooth appearance
+    final fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeIn,
+    ));
+
+    return SlideTransition(
+      position: slideAnimation,
+      child: FadeTransition(
+        opacity: fadeAnimation,
+        child: child,
+      ),
+    );
+  }
+
+  /// Custom layout builder to prevent size changes during animation
+  /// Ensures smooth transitions by stacking widgets
+  Widget _buildPageLayout(Widget? currentChild, List<Widget> previousChildren) {
+    return Stack(
+      alignment: Alignment.center,
+      children: <Widget>[
+        ...previousChildren,
+        if (currentChild != null) currentChild,
+      ],
     );
   }
 

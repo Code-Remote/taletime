@@ -67,7 +67,7 @@
 - [x] Implement unified story display with event detection per page
 - [x] Create StoryEvent widget for pages 3 and 6 choice display (StoryEventWidget)
 - [x] Implement page-by-page story progression (9 pages total)
-- [ ] Create page flip animation between scenes (currently instant page changes)
+- [x] Create page flip animation between scenes - Implemented using AnimatedSwitcher with 500ms slide + fade transition
 - [x] Build decision point system with 2 choices on event pages
 - [x] Implement story regeneration from choice point onwards - Added regenerateStoryFromChoice method to repository, implemented full regeneration logic with AI content and image generation, added isRegeneratingStory loading state, updated cubit to handle async regeneration
 - [x] Integrate AI image generation for all 9 story scenes (⚠️ API fixes needed - see status.txt)
