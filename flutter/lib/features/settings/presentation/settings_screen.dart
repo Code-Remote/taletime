@@ -10,6 +10,7 @@ import 'package:taletime/core/presentation/theme/theme.dart';
 import 'package:taletime/core/presentation/utils/app_toast.dart';
 import 'package:taletime/core/theme/app_colors.dart' as theme_colors;
 import 'package:taletime/core/theme/app_spacing.dart';
+import 'package:taletime/core/theme/text_size_settings.dart';
 import 'package:taletime/routing/app_routes.dart';
 import 'package:taletime/core/di/bloc_factory.dart';
 import 'package:taletime/features/settings/presentation/settings_cubit.dart';
@@ -81,6 +82,20 @@ class _SettingsScreen extends StatelessWidget {
         showAppToast(
           context,
           description: _mapExceptionToUserMessage(exception, 'Failed to change age group'),
+          isError: true,
+          autoCloseDuration: const Duration(seconds: 3),
+        );
+      case SettingsEventTextSizeChanged(:final newTextSize):
+        showAppToast(
+          context,
+          description: 'Text size changed to ${newTextSize.label}',
+          isError: false,
+          autoCloseDuration: const Duration(seconds: 2),
+        );
+      case SettingsEventTextSizeChangeError(:final exception):
+        showAppToast(
+          context,
+          description: _mapExceptionToUserMessage(exception, 'Failed to change text size'),
           isError: true,
           autoCloseDuration: const Duration(seconds: 3),
         );
@@ -353,6 +368,24 @@ class _SettingsMenuItems extends StatelessWidget {
           onTap: () => _showAgeGroupSelection(context, state.ageGroup),
         ),
 
+        // Text Size Selection (always visible for TaleTime)
+        _MenuItem(
+          icon: Icons.text_fields,
+          title: "Text Size",
+          trailing: _TextSizeTrailing(
+            textSize: state.textSize,
+            onTap: () => _showTextSizeSelection(context, state.textSize),
+          ),
+          onTap: () => _showTextSizeSelection(context, state.textSize),
+        ),
+
+        // About & Help (always visible)
+        _MenuItem(
+          icon: Icons.help_outline,
+          title: "About & Help",
+          onTap: () => context.pushNamed(AppRoutes.about),
+        ),
+
         // Account Settings (only for logged-in users, hide if unknown)
         if (!state.isGuest && !state.isUnknown)
           _MenuItem(
@@ -492,6 +525,44 @@ class _SettingsMenuItems extends StatelessWidget {
       theme_colors.AgeGroup.older => 'Epic quests and mysteries',
     };
   }
+
+  void _showTextSizeSelection(BuildContext context, TextSizeScale? currentTextSize) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Select Text Size'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: TextSizeScale.values.map((textSize) {
+            return RadioListTile<TextSizeScale>(
+              title: Text(
+                textSize.label,
+                style: TextStyle(fontSize: 14 * textSize.scaleFactor),
+              ),
+              subtitle: Text(
+                'Scale: ${(textSize.scaleFactor * 100).toInt()}%',
+                style: TextStyle(fontSize: 12 * textSize.scaleFactor),
+              ),
+              value: textSize,
+              groupValue: currentTextSize ?? TextSizeScale.medium,
+              onChanged: (value) {
+                Navigator.of(dialogContext).pop();
+                if (value != null && value != currentTextSize) {
+                  context.read<SettingsCubit>().handleTextSizeChange(value);
+                }
+              },
+            );
+          }).toList(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _MenuItem extends StatelessWidget {
@@ -607,6 +678,51 @@ class _AgeGroupTrailing extends StatelessWidget {
               fontStyle: FontStyle.italic,
             ),
           ),
+        const SizedBox(width: 4),
+        Icon(
+          Icons.chevron_right,
+          color: AppColors.textBlack,
+          size: 24,
+        ),
+      ],
+    );
+  }
+}
+
+class _TextSizeTrailing extends StatelessWidget {
+  const _TextSizeTrailing({required this.textSize, required this.onTap});
+
+  final TextSizeScale? textSize;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final currentTextSize = textSize ?? TextSizeScale.medium;
+
+    return Row(
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: theme.colorScheme.primary.withOpacity(0.3),
+            ),
+          ),
+          child: Text(
+            currentTextSize.label,
+            style: TextStyle(
+              color: theme.colorScheme.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
         const SizedBox(width: 4),
         Icon(
           Icons.chevron_right,

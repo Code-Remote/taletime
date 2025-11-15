@@ -4,6 +4,7 @@ import 'package:taletime/core/utils/age_content_filter.dart';
 import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/features/user/domain/entities/user_entity.dart';
 import 'package:taletime/features/user/domain/entities/user_state.dart';
+import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:rxdart/rxdart.dart';
 
 /// Repository interface for user-related operations.

@@ -1,0 +1,71 @@
+## Summary
+
+I've successfully completed the implementation of **dynamic text size adjustment** for the TaleTime app. Here's what was accomplished:
+
+### ✅ Core Implementation
+
+1. **ThemeCubit Enhancement** (`flutter/lib/core/presentation/theme/presentation/theme_cubit.dart`)
+   - Added dependencies for `UserRepository` and `TextSizeService`
+   - Implemented stream listeners for both age group changes and text size changes
+   - Theme now automatically rebuilds when text size is adjusted
+   - Properly disposes of subscriptions in `close()` method
+
+2. **SettingsCubit Enhancement** (`flutter/lib/features/settings/presentation/settings_cubit.dart`)
+   - Added `handleTextSizeChange()` method to update text size via the service
+   - Implemented `_onTextSizeChanged()` listener for reactive state updates
+   - Added proper subscription cleanup in `close()` method
+
+3. **Presentation Events** (`flutter/lib/features/settings/presentation/settings_event.dart`)
+   - Created `SettingsEventTextSizeChanged` - emitted on successful text size change
+   - Created `SettingsEventTextSizeChangeError` - emitted when text size change fails
+
+4. **UI Implementation** (`flutter/lib/features/settings/presentation/settings_screen.dart`)
+   - Added "Text Size" menu item with visual trailing widget showing current size
+   - Created `_showTextSizeSelection()` dialog with RadioListTile for all 4 size options
+   - Added `_TextSizeTrailing` widget displaying current text size with badge styling
+   - Integrated event handlers for success/error toasts
+   - Each option shows preview with scaled text
+
+5. **Dependency Injection** (`flutter/lib/app/app_package_dependencies.dart`)
+   - Moved ThemeCubit registration to post-registration phase
+   - Ensures UserRepository and TextSizeService are available before ThemeCubit initialization
+
+### ✅ Bug Fixes
+
+- Fixed missing `CharacterType` import in `UserRepository` (`flutter/lib/features/user/domain/repositories/user_repository.dart:109`)
+
+### ✅ Testing
+
+Created comprehensive unit tests (`flutter/test/core/services/text_size_service_test.dart`):
+- **13 tests, all passing** ✓
+- TextSizeService persistence and stream behavior
+- TextSizeScale enum values, labels, and scale factors
+- Navigation between sizes (larger/smaller methods)
+- Key serialization for persistence
+- Invalid key handling with fallback to medium
+
+### 🎯 How It Works
+
+1. User opens Settings screen
+2. Taps "Text Size" menu item
+3. Dialog shows 4 options (Small, Medium, Large, Extra Large) with preview text
+4. Selection triggers `handleTextSizeChange()` in SettingsCubit
+5. TextSizeService persists the change to SharedPreferences and emits to stream
+6. ThemeCubit listens to stream and rebuilds entire app theme with new text scale
+7. All text across the app updates immediately
+
+### 📂 Files Modified
+
+- `flutter/lib/core/presentation/theme/presentation/theme_cubit.dart`
+- `flutter/lib/app/app_package_dependencies.dart`
+- `flutter/lib/features/settings/presentation/settings_cubit.dart`
+- `flutter/lib/features/settings/presentation/settings_event.dart`
+- `flutter/lib/features/settings/presentation/settings_state.dart`
+- `flutter/lib/features/settings/presentation/settings_screen.dart`
+- `flutter/lib/features/user/domain/repositories/user_repository.dart`
+
+### 📂 Files Created
+
+- `flutter/test/core/services/text_size_service_test.dart` (13 passing tests)
+
+The feature is fully functional and tested. Text size now dynamically adjusts across the entire app, adapting to the user's age group while allowing personalization through 4 distinct size levels.

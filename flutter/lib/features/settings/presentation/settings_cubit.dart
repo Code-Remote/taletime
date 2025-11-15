@@ -6,6 +6,8 @@ import 'package:bloc_presentation/bloc_presentation.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
 import 'package:taletime/core/extensions/bloc_base_extensions.dart';
 import 'package:taletime/core/theme/app_colors.dart';
+import 'package:taletime/core/theme/text_size_settings.dart';
+import 'package:taletime/core/services/text_size_service.dart';
 import 'package:taletime/features/authentication/domain/repositories/authentication_repository.dart';
 import 'package:taletime/features/country/domain/repositories/country_repository.dart';
 import 'package:taletime/features/user/domain/entities/user_entity.dart';
@@ -29,30 +31,38 @@ class SettingsCubit extends Cubit<SettingsState>
     required AuthenticationRepository authenticationRepository,
     required CountryRepository countryRepository,
     required UserRepository userRepository,
+    required TextSizeService textSizeService,
     required UserState initialUserState,
   })  : _localStorageService = localStorageService,
         _authenticationRepository = authenticationRepository,
         _countryRepository = countryRepository,
         _userRepository = userRepository,
+        _textSizeService = textSizeService,
         // Initialize state with the current user state to avoid UI jump
         super(SettingsState(
           isGuest: initialUserState.isGuest,
           isUnknown: initialUserState.isUnknown,
           userName: initialUserState.user?.name,
           ageGroup: initialUserState.user?.ageGroup,
+          textSize: textSizeService.currentTextSize,
         )) {
     // Load data on initialization
     _loadInitialData();
 
     // Listen to user state changes
     _userStateSubscription = _userRepository.userStateStream.listen(_onUserStateChanged);
+
+    // Listen to text size changes
+    _textSizeSubscription = _textSizeService.textSizeStream.listen(_onTextSizeChanged);
   }
 
   final LocalStorageService _localStorageService;
   final AuthenticationRepository _authenticationRepository;
   final CountryRepository _countryRepository;
   final UserRepository _userRepository;
+  final TextSizeService _textSizeService;
   StreamSubscription<UserState>? _userStateSubscription;
+  StreamSubscription<TextSizeScale>? _textSizeSubscription;
 
   /// Handle user state changes from the repository
   void _onUserStateChanged(UserState userState) {
@@ -62,6 +72,11 @@ class SettingsCubit extends Cubit<SettingsState>
       userName: userState.user?.name,
       ageGroup: userState.user?.ageGroup,
     ));
+  }
+
+  /// Handle text size changes from the service
+  void _onTextSizeChanged(TextSizeScale textSize) {
+    safeEmit(state.copyWith(textSize: textSize));
   }
 
   /// Loads all initial data needed for the settings screen
@@ -231,6 +246,27 @@ class SettingsCubit extends Cubit<SettingsState>
     }
   }
 
+  /// Handle text size change request
+  Future<void> handleTextSizeChange(TextSizeScale newTextSize) async {
+    try {
+      // Update the text size via the service
+      await _textSizeService.setTextSize(newTextSize);
+
+      // State will be updated automatically via stream listener
+      // Emit success event
+      safeEmitPresentation(
+        SettingsEventTextSizeChanged(newTextSize: newTextSize),
+      );
+    } catch (e) {
+      // Emit error event
+      safeEmitPresentation(
+        SettingsEventTextSizeChangeError(
+          exception: AppException(message: 'Failed to update text size: $e'),
+        ),
+      );
+    }
+  }
+
   Future<void> logout() async {
     // Call authentication repository to clear token and update auth state
     final result = await _authenticationRepository.logout();
@@ -249,6 +285,7 @@ class SettingsCubit extends Cubit<SettingsState>
   @override
   Future<void> close() {
     _userStateSubscription?.cancel();
+    _textSizeSubscription?.cancel();
     return super.close();
   }
 }

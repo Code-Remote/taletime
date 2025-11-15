@@ -1,16 +1,88 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:taletime/core/presentation/theme/domain/app_theme.dart';
 import 'package:taletime/core/presentation/theme/domain/theme_repository.dart';
 import 'package:taletime/core/presentation/theme/presentation/theme_state.dart';
+import 'package:taletime/core/theme/app_theme.dart' as taletime_theme;
+import 'package:taletime/core/theme/app_colors.dart';
+import 'package:taletime/core/theme/text_size_settings.dart';
+import 'package:taletime/core/services/text_size_service.dart';
+import 'package:taletime/features/user/domain/repositories/user_repository.dart';
+import 'package:taletime/features/user/domain/entities/user_state.dart';
 
 class ThemeCubit extends Cubit<ThemeState> {
   final ThemeRepository _themeRepository;
+  final UserRepository _userRepository;
+  final TextSizeService _textSizeService;
 
-  ThemeCubit({required ThemeRepository themeRepository})
-    : _themeRepository = themeRepository,
-      super(ThemeState(currentTheme: AppTheme.oceanBlue, themeData: buildThemeData(AppTheme.oceanBlue))) {
-    _loadTheme();
+  StreamSubscription<UserState>? _userStateSubscription;
+  StreamSubscription<TextSizeScale>? _textSizeSubscription;
+
+  AgeGroup _currentAgeGroup = AgeGroup.middle; // Default
+  TextSizeScale _currentTextSize = TextSizeScale.medium; // Default
+
+  ThemeCubit({
+    required ThemeRepository themeRepository,
+    required UserRepository userRepository,
+    required TextSizeService textSizeService,
+  })  : _themeRepository = themeRepository,
+        _userRepository = userRepository,
+        _textSizeService = textSizeService,
+        super(ThemeState(
+          currentTheme: AppTheme.oceanBlue,
+          themeData: taletime_theme.AppTheme.createTheme(
+            ageGroup: AgeGroup.middle,
+            textScale: TextSizeScale.medium,
+          ),
+        )) {
+    _initializeTheme();
+  }
+
+  Future<void> _initializeTheme() async {
+    // Get initial age group from user repository
+    final userState = _userRepository.currentUserState;
+    _currentAgeGroup = userState.user?.ageGroup ?? AgeGroup.middle;
+
+    // Get initial text size from service
+    _currentTextSize = _textSizeService.currentTextSize;
+
+    // Update theme with current values
+    _updateTheme();
+
+    // Listen to user state changes for age group updates
+    _userStateSubscription = _userRepository.userStateStream.listen(_onUserStateChanged);
+
+    // Listen to text size changes
+    _textSizeSubscription = _textSizeService.textSizeStream.listen(_onTextSizeChanged);
+  }
+
+  void _onUserStateChanged(UserState userState) {
+    final newAgeGroup = userState.user?.ageGroup ?? AgeGroup.middle;
+    if (_currentAgeGroup != newAgeGroup) {
+      _currentAgeGroup = newAgeGroup;
+      _updateTheme();
+    }
+  }
+
+  void _onTextSizeChanged(TextSizeScale textSize) {
+    if (_currentTextSize != textSize) {
+      _currentTextSize = textSize;
+      _updateTheme();
+    }
+  }
+
+  void _updateTheme() {
+    final themeData = taletime_theme.AppTheme.createTheme(
+      ageGroup: _currentAgeGroup,
+      textScale: _currentTextSize,
+      isDarkMode: false, // TODO: Add dark mode support if needed
+    );
+
+    emit(ThemeState(
+      currentTheme: AppTheme.oceanBlue, // Keep for compatibility
+      themeData: themeData,
+    ));
   }
 
   Future<void> _loadTheme() async {
@@ -62,5 +134,12 @@ class ThemeCubit extends Cubit<ThemeState> {
         : colorScheme;
 
     return ThemeData(colorScheme: adjustedColorScheme, useMaterial3: true, brightness: brightness);
+  }
+
+  @override
+  Future<void> close() {
+    _userStateSubscription?.cancel();
+    _textSizeSubscription?.cancel();
+    return super.close();
   }
 }

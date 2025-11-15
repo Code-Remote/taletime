@@ -18,6 +18,7 @@ class AppRoutes {
   /// Account routes
   static const String account = 'account';
   static const String settings = 'settings';
+  static const String about = 'about';
   static const String developerOptions = 'developerOptions';
   static const String removeAccount = 'removeAccount';
   static const String accountCountry = 'accountCountry';
@@ -67,6 +68,7 @@ class AppRoutes {
   /// Account paths
   static const String accountPath = '/account';
   static const String settingsPath = '/settings';
+  static const String aboutPath = '/about';
   static const String developerOptionsPath = '/developer-options';
   static const String removeAccountPath = '/account/remove';
   static const String accountCountryPath = '/account/country';
@@ -121,6 +123,8 @@ class AppRoutes {
         return accountPath;
       case settings:
         return settingsPath;
+      case about:
+        return aboutPath;
       case developerOptions:
         return developerOptionsPath;
       case removeAccount:
@@ -191,6 +195,8 @@ class AppRoutes {
         return account;
       case settingsPath:
         return settings;
+      case aboutPath:
+        return about;
       case developerOptionsPath:
         return developerOptions;
       case removeAccountPath:
@@ -253,6 +259,7 @@ class AppRoutes {
     savedSearches,
     account,
     settings,
+    about,
     developerOptions,
     removeAccount,
     accountCountry,
@@ -289,6 +296,7 @@ class AppRoutes {
     savedSearchesPath,
     accountPath,
     settingsPath,
+    aboutPath,
     developerOptionsPath,
     removeAccountPath,
     accountCountryPath,

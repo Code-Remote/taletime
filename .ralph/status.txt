@@ -1,4 +1,4 @@
-TASK=Phase 8: Ensure all UI components use consistent theming
+TASK=Phase 8: Create about/help section with tutorial walkthrough
 COMPLETED=true
 EXIT=false
-NEXT=Add sound effects toggle in settings (optional feature) OR Implement dynamic text size adjustment based on age group
+NEXT=Apply final WIDGET_RULES.md and CUBIT_RULES.md checks

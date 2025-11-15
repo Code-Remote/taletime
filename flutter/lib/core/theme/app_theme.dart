@@ -7,6 +7,7 @@ import 'app_card_themes.dart';
 import 'app_spacing.dart';
 import 'app_animations.dart';
 import 'app_widget_themes.dart';
+import 'text_size_settings.dart';
 
 /// Main theme configuration for TaleTime app
 class AppTheme {
@@ -16,6 +17,7 @@ class AppTheme {
   static ThemeData createTheme({
     required AgeGroup ageGroup,
     bool isDarkMode = false,
+    TextSizeScale textScale = TextSizeScale.medium,
   }) {
     final colors = isDarkMode ? ageGroup.darkColors : ageGroup.colors;
     final colorScheme = colors.toColorScheme(
@@ -28,8 +30,8 @@ class AppTheme {
       brightness: colorScheme.brightness,
 
       // Typography
-      textTheme: AppTextStyles.createTextTheme(ageGroup),
-      primaryTextTheme: AppTextStyles.createTextTheme(ageGroup).apply(
+      textTheme: AppTextStyles.createTextTheme(ageGroup, textScale: textScale),
+      primaryTextTheme: AppTextStyles.createTextTheme(ageGroup, textScale: textScale).apply(
         bodyColor: colors.onPrimary,
         displayColor: colors.onPrimary,
       ),
@@ -54,7 +56,7 @@ class AppTheme {
       shadowColor: colors.shadow,
 
       // Component themes
-      appBarTheme: _createAppBarTheme(colors, ageGroup),
+      appBarTheme: _createAppBarTheme(colors, ageGroup, textScale),
       elevatedButtonTheme: AppButtonThemes.elevatedButtonTheme(ageGroup),
       outlinedButtonTheme: AppButtonThemes.outlinedButtonTheme(ageGroup),
       textButtonTheme: AppButtonThemes.textButtonTheme(ageGroup),
@@ -66,16 +68,16 @@ class AppTheme {
       bottomSheetTheme: AppCardThemes.bottomSheetTheme(ageGroup),
       drawerTheme: AppCardThemes.drawerTheme(ageGroup),
       snackBarTheme: AppCardThemes.snackBarTheme(ageGroup),
-      chipTheme: _createChipTheme(colors, ageGroup),
-      inputDecorationTheme: _createInputDecorationTheme(colors, ageGroup),
+      chipTheme: _createChipTheme(colors, ageGroup, textScale),
+      inputDecorationTheme: _createInputDecorationTheme(colors, ageGroup, textScale),
       switchTheme: _createSwitchTheme(colors, ageGroup),
       checkboxTheme: _createCheckboxTheme(colors, ageGroup),
       radioTheme: _createRadioTheme(colors, ageGroup),
-      sliderTheme: _createSliderTheme(colors, ageGroup),
+      sliderTheme: _createSliderTheme(colors, ageGroup, textScale),
       progressIndicatorTheme: _createProgressIndicatorTheme(colors),
       dividerTheme: _createDividerTheme(colors, ageGroup),
-      navigationBarTheme: _createNavigationBarTheme(colors, ageGroup),
-      navigationRailTheme: _createNavigationRailTheme(colors, ageGroup),
+      navigationBarTheme: _createNavigationBarTheme(colors, ageGroup, textScale),
+      navigationRailTheme: _createNavigationRailTheme(colors, ageGroup, textScale),
 
       // Platform
       platform: TargetPlatform.iOS, // Use iOS-style overscroll
@@ -105,7 +107,11 @@ class AppTheme {
     );
   }
 
-  static AppBarTheme _createAppBarTheme(AgeGroupColors colors, AgeGroup ageGroup) {
+  static AppBarTheme _createAppBarTheme(
+    AgeGroupColors colors,
+    AgeGroup ageGroup,
+    TextSizeScale textScale,
+  ) {
     return AppBarTheme(
       backgroundColor: colors.background,
       foregroundColor: colors.onBackground,
@@ -115,7 +121,7 @@ class AppTheme {
       centerTitle: true,
       titleSpacing: AppSpacing.md,
       toolbarHeight: ageGroup == AgeGroup.young ? 64 : 56,
-      titleTextStyle: AppTextStyles.createTextTheme(ageGroup).headlineMedium,
+      titleTextStyle: AppTextStyles.createTextTheme(ageGroup, textScale: textScale).headlineMedium,
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: colors.background.computeLuminance() > 0.5
@@ -129,7 +135,11 @@ class AppTheme {
     );
   }
 
-  static ChipThemeData _createChipTheme(AgeGroupColors colors, AgeGroup ageGroup) {
+  static ChipThemeData _createChipTheme(
+    AgeGroupColors colors,
+    AgeGroup ageGroup,
+    TextSizeScale textScale,
+  ) {
     final borderRadius = AppSpacing.borderRadius(ageGroup, size: RadiusSize.small);
 
     return ChipThemeData(
@@ -149,8 +159,8 @@ class AppTheme {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
       ),
-      labelStyle: AppTextStyles.createTextTheme(ageGroup).labelMedium!,
-      secondaryLabelStyle: AppTextStyles.createTextTheme(ageGroup).labelMedium!,
+      labelStyle: AppTextStyles.createTextTheme(ageGroup, textScale: textScale).labelMedium!,
+      secondaryLabelStyle: AppTextStyles.createTextTheme(ageGroup, textScale: textScale).labelMedium!,
       brightness: colors.background.computeLuminance() > 0.5
           ? Brightness.light
           : Brightness.dark,
@@ -160,17 +170,18 @@ class AppTheme {
   static InputDecorationTheme _createInputDecorationTheme(
     AgeGroupColors colors,
     AgeGroup ageGroup,
+    TextSizeScale textScale,
   ) {
     final borderRadius = AppSpacing.borderRadius(ageGroup, size: RadiusSize.medium);
-    final textTheme = AppTextStyles.createTextTheme(ageGroup);
+    final textTheme = AppTextStyles.createTextTheme(ageGroup, textScale: textScale);
 
     return InputDecorationTheme(
       labelStyle: textTheme.labelMedium,
       floatingLabelStyle: textTheme.labelMedium?.copyWith(
         color: colors.primary,
       ),
-      helperStyle: AppTextStyles.helperText(ageGroup),
-      errorStyle: AppTextStyles.errorMessage(ageGroup),
+      helperStyle: AppTextStyles.helperText(ageGroup, textScale: textScale),
+      errorStyle: AppTextStyles.errorMessage(ageGroup, textScale: textScale),
       hintStyle: textTheme.bodyMedium?.copyWith(
         color: colors.onSurface.withOpacity(0.6),
       ),
@@ -265,14 +276,18 @@ class AppTheme {
     );
   }
 
-  static SliderThemeData _createSliderTheme(AgeGroupColors colors, AgeGroup ageGroup) {
+  static SliderThemeData _createSliderTheme(
+    AgeGroupColors colors,
+    AgeGroup ageGroup,
+    TextSizeScale textScale,
+  ) {
     return SliderThemeData(
       activeTrackColor: colors.primary,
       inactiveTrackColor: colors.primary.withOpacity(0.3),
       thumbColor: colors.primary,
       overlayColor: colors.primary.withOpacity(0.12),
       valueIndicatorColor: colors.primary,
-      valueIndicatorTextStyle: AppTextStyles.createTextTheme(ageGroup).labelSmall!.copyWith(
+      valueIndicatorTextStyle: AppTextStyles.createTextTheme(ageGroup, textScale: textScale).labelSmall!.copyWith(
         color: colors.onPrimary,
       ),
       trackHeight: ageGroup == AgeGroup.young ? 8 : 4,
@@ -301,6 +316,7 @@ class AppTheme {
   static NavigationBarThemeData _createNavigationBarTheme(
     AgeGroupColors colors,
     AgeGroup ageGroup,
+    TextSizeScale textScale,
   ) {
     return NavigationBarThemeData(
       backgroundColor: colors.surface,
@@ -311,7 +327,7 @@ class AppTheme {
         ),
       ),
       labelTextStyle: WidgetStateProperty.all(
-        AppTextStyles.createTextTheme(ageGroup).labelMedium,
+        AppTextStyles.createTextTheme(ageGroup, textScale: textScale).labelMedium,
       ),
       height: ageGroup == AgeGroup.young ? 80 : 65,
     );
@@ -320,6 +336,7 @@ class AppTheme {
   static NavigationRailThemeData _createNavigationRailTheme(
     AgeGroupColors colors,
     AgeGroup ageGroup,
+    TextSizeScale textScale,
   ) {
     return NavigationRailThemeData(
       backgroundColor: colors.surface,
@@ -331,10 +348,10 @@ class AppTheme {
         color: colors.onSurface.withOpacity(0.6),
         size: AppSpacing.iconSize(ageGroup),
       ),
-      selectedLabelTextStyle: AppTextStyles.createTextTheme(ageGroup).labelMedium?.copyWith(
+      selectedLabelTextStyle: AppTextStyles.createTextTheme(ageGroup, textScale: textScale).labelMedium?.copyWith(
         color: colors.primary,
       ),
-      unselectedLabelTextStyle: AppTextStyles.createTextTheme(ageGroup).labelMedium,
+      unselectedLabelTextStyle: AppTextStyles.createTextTheme(ageGroup, textScale: textScale).labelMedium,
       indicatorColor: colors.primary.withOpacity(0.2),
       minWidth: ageGroup == AgeGroup.young ? 80 : 72,
     );

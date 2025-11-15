@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'text_size_settings.dart';
 
 /// Text styles for TaleTime app
 /// Defines typography for different age groups
@@ -10,15 +11,22 @@ class AppTextStyles {
   static const String storyFontFamily = 'Georgia'; // For story text
 
   // Base text theme (can be customized per age group)
-  static TextTheme createTextTheme(AgeGroup ageGroup) {
-    switch (ageGroup) {
-      case AgeGroup.young:
-        return _youngChildTextTheme;
-      case AgeGroup.middle:
-        return _middleChildTextTheme;
-      case AgeGroup.older:
-        return _olderChildTextTheme;
+  static TextTheme createTextTheme(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
+    final baseTheme = switch (ageGroup) {
+      AgeGroup.young => _youngChildTextTheme,
+      AgeGroup.middle => _middleChildTextTheme,
+      AgeGroup.older => _olderChildTextTheme,
+    };
+
+    // Apply text size scaling if not using default medium scale
+    if (textScale != TextSizeScale.medium) {
+      return baseTheme.applyScale(textScale);
     }
+
+    return baseTheme;
   }
 
   // Age Group: 3-5 years (Large, simple text)
@@ -309,7 +317,10 @@ class AppTextStyles {
   );
 
   // Story-specific text styles
-  static TextStyle storyText(AgeGroup ageGroup) {
+  static TextStyle storyText(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
     final baseSizes = {
       AgeGroup.young: 20.0,
       AgeGroup.middle: 18.0,
@@ -318,7 +329,7 @@ class AppTextStyles {
 
     return TextStyle(
       fontFamily: storyFontFamily,
-      fontSize: baseSizes[ageGroup],
+      fontSize: baseSizes[ageGroup]! * textScale.scaleFactor,
       fontWeight: FontWeight.normal,
       letterSpacing: 0.3,
       height: 1.6,
@@ -326,7 +337,10 @@ class AppTextStyles {
   }
 
   // Button text styles
-  static TextStyle buttonText(AgeGroup ageGroup) {
+  static TextStyle buttonText(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
     final baseSizes = {
       AgeGroup.young: 20.0,
       AgeGroup.middle: 18.0,
@@ -334,14 +348,17 @@ class AppTextStyles {
     };
 
     return TextStyle(
-      fontSize: baseSizes[ageGroup],
+      fontSize: baseSizes[ageGroup]! * textScale.scaleFactor,
       fontWeight: FontWeight.w600,
       letterSpacing: 1.0,
     );
   }
 
   // Character name styles
-  static TextStyle characterName(AgeGroup ageGroup) {
+  static TextStyle characterName(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
     final baseSizes = {
       AgeGroup.young: 24.0,
       AgeGroup.middle: 22.0,
@@ -349,14 +366,17 @@ class AppTextStyles {
     };
 
     return TextStyle(
-      fontSize: baseSizes[ageGroup],
+      fontSize: baseSizes[ageGroup]! * textScale.scaleFactor,
       fontWeight: FontWeight.bold,
       letterSpacing: 0.5,
     );
   }
 
   // Choice button text styles
-  static TextStyle choiceText(AgeGroup ageGroup) {
+  static TextStyle choiceText(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
     final baseSizes = {
       AgeGroup.young: 18.0,
       AgeGroup.middle: 16.0,
@@ -364,7 +384,7 @@ class AppTextStyles {
     };
 
     return TextStyle(
-      fontSize: baseSizes[ageGroup],
+      fontSize: baseSizes[ageGroup]! * textScale.scaleFactor,
       fontWeight: FontWeight.w500,
       letterSpacing: 0.3,
       height: 1.3,
@@ -372,7 +392,10 @@ class AppTextStyles {
   }
 
   // Page indicator styles
-  static TextStyle pageIndicator(AgeGroup ageGroup) {
+  static TextStyle pageIndicator(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
     final baseSizes = {
       AgeGroup.young: 16.0,
       AgeGroup.middle: 14.0,
@@ -380,14 +403,17 @@ class AppTextStyles {
     };
 
     return TextStyle(
-      fontSize: baseSizes[ageGroup],
+      fontSize: baseSizes[ageGroup]! * textScale.scaleFactor,
       fontWeight: FontWeight.w500,
       letterSpacing: 0.5,
     );
   }
 
   // Error message styles
-  static TextStyle errorMessage(AgeGroup ageGroup) {
+  static TextStyle errorMessage(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
     final baseSizes = {
       AgeGroup.young: 16.0,
       AgeGroup.middle: 14.0,
@@ -395,14 +421,17 @@ class AppTextStyles {
     };
 
     return TextStyle(
-      fontSize: baseSizes[ageGroup],
+      fontSize: baseSizes[ageGroup]! * textScale.scaleFactor,
       fontWeight: FontWeight.w500,
       color: ageGroup.colors.error,
     );
   }
 
   // Helper text styles
-  static TextStyle helperText(AgeGroup ageGroup) {
+  static TextStyle helperText(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
     final baseSizes = {
       AgeGroup.young: 14.0,
       AgeGroup.middle: 13.0,
@@ -410,7 +439,7 @@ class AppTextStyles {
     };
 
     return TextStyle(
-      fontSize: baseSizes[ageGroup],
+      fontSize: baseSizes[ageGroup]! * textScale.scaleFactor,
       fontWeight: FontWeight.normal,
       letterSpacing: 0.4,
       height: 1.4,

@@ -68,3 +68,21 @@ class SettingsEventAgeChangeError extends SettingsEvent {
 
   final AppException exception;
 }
+
+/// Event emitted when text size has been successfully changed
+class SettingsEventTextSizeChanged extends SettingsEvent {
+  const SettingsEventTextSizeChanged({
+    required this.newTextSize,
+  });
+
+  final TextSizeScale newTextSize;
+}
+
+/// Event emitted when text size change fails
+class SettingsEventTextSizeChangeError extends SettingsEvent {
+  const SettingsEventTextSizeChangeError({
+    required this.exception,
+  });
+
+  final AppException exception;
+}

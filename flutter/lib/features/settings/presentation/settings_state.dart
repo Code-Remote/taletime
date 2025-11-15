@@ -13,6 +13,7 @@ class SettingsState extends Equatable {
     this.selectedCountryLabel,
     this.appVersion,
     this.ageGroup,
+    this.textSize,
   });
 
   final bool isLoading;
@@ -22,6 +23,7 @@ class SettingsState extends Equatable {
   final String? selectedCountryLabel;
   final String? appVersion;
   final AgeGroup? ageGroup;
+  final TextSizeScale? textSize;
 
   SettingsState copyWith({
     bool? isLoading,
@@ -31,6 +33,7 @@ class SettingsState extends Equatable {
     String? selectedCountryLabel,
     String? appVersion,
     AgeGroup? ageGroup,
+    TextSizeScale? textSize,
   }) {
     return SettingsState(
       isLoading: isLoading ?? this.isLoading,
@@ -40,9 +43,10 @@ class SettingsState extends Equatable {
       selectedCountryLabel: selectedCountryLabel ?? this.selectedCountryLabel,
       appVersion: appVersion ?? this.appVersion,
       ageGroup: ageGroup ?? this.ageGroup,
+      textSize: textSize ?? this.textSize,
     );
   }
 
   @override
-  List<Object?> get props => [isLoading, isGuest, isUnknown, userName, selectedCountryLabel, appVersion, ageGroup];
+  List<Object?> get props => [isLoading, isGuest, isUnknown, userName, selectedCountryLabel, appVersion, ageGroup, textSize];
 }

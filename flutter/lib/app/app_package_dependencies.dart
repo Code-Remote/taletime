@@ -7,6 +7,7 @@ import 'package:taletime/core/services/firebase_service.dart';
 import 'package:taletime/core/services/firebase_ai_service.dart';
 import 'package:taletime/core/services/local_storage_service.dart';
 import 'package:taletime/core/services/locale_detection_service.dart';
+import 'package:taletime/core/services/text_size_service.dart';
 import 'package:taletime/features/authentication/data/datasources/authentication_local_datasource.dart';
 import 'package:taletime/features/country/data/datasources/country_local_datasource.dart';
 
@@ -26,6 +27,18 @@ import '../core/network/api_client_dio.dart';
 /// full authentication repository.
 class AppPackageDependencies extends PackageDependencies {
   @override
+  Future<void> runPostRegistrationActions(DIRegistrar di) async {
+    // Register ThemeCubit after UserRepository is available
+    di.registerFactory<ThemeCubit>(
+      () => ThemeCubit(
+        themeRepository: di(),
+        userRepository: di(),
+        textSizeService: di(),
+      ),
+    );
+  }
+
+  @override
   Future<void> register(DIRegistrar di) async {
 
     // Initialize Firebase and FCM first
@@ -44,9 +57,16 @@ class AppPackageDependencies extends PackageDependencies {
     di.registerSingleton<LocaleDetectionService>(LocaleDetectionService());
 
     di.registerLazySingleton<ThemeRepository>(ThemeRepositoryImpl.new);
-    di.registerFactory<ThemeCubit>(() => ThemeCubit(themeRepository: di()));
+    // ThemeCubit will be registered in post-registration after UserRepository is available
 
     di.registerSingleton<LocalStorageService>(LocalStorageService());
+
+    // Text Size Service (depends on storage)
+    final localStorage = di.get<LocalStorageService>();
+    di.registerSingleton<TextSizeService>(
+      TextSizeService(preferences: localStorage.sharedPreferences),
+      disposingFunc: (service) async => service.dispose(),
+    );
 
     // 2. Local data sources (depend on storage)
     // Authentication local data source (implements ApiTokenProvider)

@@ -10,6 +10,7 @@ import 'package:taletime/features/developer_options/presentation/developer_optio
 import 'package:taletime/features/home/presentation/main_menu_screen.dart';
 import 'package:taletime/features/onboarding/presentation/onboarding/onboarding_screen.dart';
 import 'package:taletime/features/settings/presentation/settings_screen.dart';
+import 'package:taletime/features/settings/presentation/about_screen.dart';
 import 'package:taletime/features/splash/presentation/splash_screen.dart';
 import 'package:taletime/features/user/presentation/user_account/user_account_screen.dart';
 import 'package:taletime/features/user/presentation/select_age/select_age_screen.dart';
@@ -277,6 +278,15 @@ GoRouter _createRouter() => GoRouter(
           builder: (context, state) => const DeveloperOptionsScreen(),
         ),
       ],
+    ),
+
+    // ====================================================================
+    // ABOUT/HELP ROUTES
+    // ====================================================================
+    GoRoute(
+      path: AppRoutes.aboutPath,
+      name: AppRoutes.about,
+      builder: (context, state) => const AboutScreen(),
     ),
   ],
 );
