@@ -1,4 +1,0 @@
-TASK=Phase 8: Create about/help section with tutorial walkthrough
-COMPLETED=true
-EXIT=false
-NEXT=Apply final WIDGET_RULES.md and CUBIT_RULES.md checks

@@ -10,6 +10,7 @@ import 'package:taletime/core/theme/text_size_settings.dart';
 import 'package:taletime/core/services/text_size_service.dart';
 import 'package:taletime/features/user/domain/repositories/user_repository.dart';
 import 'package:taletime/features/user/domain/entities/user_state.dart';
+import 'package:taletime/core/extensions/bloc_base_extensions.dart';
 
 class ThemeCubit extends Cubit<ThemeState> {
   final ThemeRepository _themeRepository;
@@ -79,7 +80,7 @@ class ThemeCubit extends Cubit<ThemeState> {
       isDarkMode: false, // TODO: Add dark mode support if needed
     );
 
-    emit(ThemeState(
+    safeEmit(ThemeState(
       currentTheme: AppTheme.oceanBlue, // Keep for compatibility
       themeData: themeData,
     ));
@@ -87,12 +88,12 @@ class ThemeCubit extends Cubit<ThemeState> {
 
   Future<void> _loadTheme() async {
     final theme = await _themeRepository.getTheme();
-    emit(ThemeState(currentTheme: theme, themeData: buildThemeData(theme)));
+    safeEmit(ThemeState(currentTheme: theme, themeData: buildThemeData(theme)));
   }
 
   Future<void> setTheme(AppTheme theme) async {
     await _themeRepository.setTheme(theme);
-    emit(ThemeState(currentTheme: theme, themeData: buildThemeData(theme)));
+    safeEmit(ThemeState(currentTheme: theme, themeData: buildThemeData(theme)));
   }
 
   static ThemeData buildThemeData(AppTheme theme) {

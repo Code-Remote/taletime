@@ -179,9 +179,9 @@ class SettingsCubit extends Cubit<SettingsState>
       await prefs.clear();
 
 
-      emitPresentation(const SettingsEventLocalDataCleared(success: true));
+      safeEmitPresentation(const SettingsEventLocalDataCleared(success: true));
     } catch (e) {
-      emitPresentation(SettingsEventLocalDataCleared(
+      safeEmitPresentation(SettingsEventLocalDataCleared(
         success: false,
         error: 'Failed to clear local data: $e',
       ));
