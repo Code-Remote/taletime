@@ -27,7 +27,7 @@ void main() {
   late BehaviorSubject<UserState> userStateController;
   late BehaviorSubject<TextSizeScale> textSizeController;
 
-  setUp() {
+  setUp(() {
     mockThemeRepository = MockThemeRepository();
     mockUserRepository = MockUserRepository();
     mockTextSizeService = MockTextSizeService();

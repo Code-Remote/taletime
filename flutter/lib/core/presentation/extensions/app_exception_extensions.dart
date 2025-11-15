@@ -1,13 +1,9 @@
 import 'package:taletime/core/exceptions/app_exception.dart';
-import 'package:taletime/core/exceptions/authentication_exception.dart';
 import 'package:taletime/core/exceptions/network_exception.dart';
-import 'package:taletime/core/exceptions/permission_exception.dart';
-import 'package:taletime/core/exceptions/serialization_exception.dart';
 import 'package:taletime/core/exceptions/storage_exception.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/features/character/domain/exceptions/character_exceptions.dart';
 import 'package:taletime/features/story/domain/exceptions/story_exceptions.dart';
-import 'package:taletime/features/user/domain/exceptions/user_exceptions.dart';
 
 /// Extension for converting AppExceptions to user-friendly, age-appropriate messages
 ///

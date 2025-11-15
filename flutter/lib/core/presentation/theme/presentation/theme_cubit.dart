@@ -86,11 +86,6 @@ class ThemeCubit extends Cubit<ThemeState> {
     ));
   }
 
-  Future<void> _loadTheme() async {
-    final theme = await _themeRepository.getTheme();
-    safeEmit(ThemeState(currentTheme: theme, themeData: buildThemeData(theme)));
-  }
-
   Future<void> setTheme(AppTheme theme) async {
     await _themeRepository.setTheme(theme);
     safeEmit(ThemeState(currentTheme: theme, themeData: buildThemeData(theme)));
