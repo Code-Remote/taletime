@@ -8,23 +8,26 @@ class StoryState extends Equatable {
   const StoryState({
     this.isLoading = false,
     this.story,
+    this.currentPageIndex = 0,
+    this.isTextVisible = true,
   });
 
   final bool isLoading;
-  final StoryEntity? story;
-
-  // TODO: Add your additional state properties here
-  // Example:
-  // final List<Story> items;
-  // final AppException? exception;
+  final Story? story;
+  final int currentPageIndex;
+  final bool isTextVisible;
 
   StoryState copyWith({
     bool? isLoading,
-    StoryEntity? story,
+    Story? story,
+    int? currentPageIndex,
+    bool? isTextVisible,
   }) {
     return StoryState(
       isLoading: isLoading ?? this.isLoading,
       story: story ?? this.story,
+      currentPageIndex: currentPageIndex ?? this.currentPageIndex,
+      isTextVisible: isTextVisible ?? this.isTextVisible,
     );
   }
 
@@ -32,6 +35,7 @@ class StoryState extends Equatable {
   List<Object?> get props => [
     isLoading,
     story,
-    // TODO: Add your additional state properties to props
+    currentPageIndex,
+    isTextVisible,
   ];
 }

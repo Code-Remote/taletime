@@ -41,5 +41,40 @@ class StoryCubit extends Cubit<StoryState>
     }
   }
 
-  // TODO: Add your additional cubit methods here
+  /// Toggle text visibility for the current story page
+  void handleToggleTextVisibility() {
+    safeEmit(state.copyWith(isTextVisible: !state.isTextVisible));
+  }
+
+  /// Navigate to the next page
+  void handleNextPageTap() {
+    if (state.story == null) return;
+
+    final story = state.story!;
+    if (state.currentPageIndex < story.pages.length - 1) {
+      safeEmit(state.copyWith(
+        currentPageIndex: state.currentPageIndex + 1,
+        isTextVisible: true, // Reset text visibility on page change
+      ));
+    }
+  }
+
+  /// Navigate to the previous page
+  void handlePreviousPageTap() {
+    if (state.currentPageIndex > 0) {
+      safeEmit(state.copyWith(
+        currentPageIndex: state.currentPageIndex - 1,
+        isTextVisible: true, // Reset text visibility on page change
+      ));
+    }
+  }
+
+  /// Load a specific story
+  Future<void> handleLoadStory(Story story) async {
+    safeEmit(state.copyWith(
+      story: story,
+      currentPageIndex: 0,
+      isTextVisible: true,
+    ));
+  }
 }

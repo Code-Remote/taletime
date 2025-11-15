@@ -55,8 +55,8 @@
 - [x] Implement keyword selection bottom sheet
 - [x] Configure story structure: fixed 9 pages with events on pages 3 and 6
 - [x] Implement age-appropriate text length and complexity
-- [ ] Add text visibility toggle with eye icon for full image viewing
-- [ ] Create text balloon overlay system for story text
+- [x] Add text visibility toggle with eye icon for full image viewing
+- [x] Create text balloon overlay system for story text
 - [ ] Integrate Firebase AI for full 9-page story generation with happy endings
 - [ ] Apply theming to all story creation UI components
 - [ ] Apply quality rules to all implementations

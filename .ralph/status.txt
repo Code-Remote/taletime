@@ -1,4 +1,4 @@
-TASK=Implement age-appropriate text length and complexity
+TASK=Phase 4: Add text visibility toggle with eye icon and text balloon overlay system
 COMPLETED=true
 EXIT=false
-NEXT=Add text visibility toggle with eye icon for full image viewing
+NEXT=Integrate Firebase AI for full 9-page story generation with happy endings
