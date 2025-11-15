@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:taletime/core/presentation/theme/colors/app_colors.dart';
+import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/presentation/widgets/tutorial_overlay.dart';
 
 /// Screen identifiers for tutorials

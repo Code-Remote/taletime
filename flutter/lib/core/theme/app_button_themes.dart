@@ -240,7 +240,6 @@ class AppButtonThemes {
       focusColor: colors.secondary.withOpacity(0.12),
       hoverColor: colors.secondary.withOpacity(0.08),
       splashColor: colors.onSecondary.withOpacity(0.12),
-      disabledForegroundColor: colors.onSurface.withOpacity(0.38),
       focusElevation: 8,
       hoverElevation: 10,
       highlightElevation: 12,

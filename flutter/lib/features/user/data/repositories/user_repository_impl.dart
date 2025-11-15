@@ -6,6 +6,7 @@ import 'package:taletime/core/network/api_token_provider.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/utils/age_content_filter.dart';
 import 'package:taletime/core/utils/result.dart';
+import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:taletime/features/user/data/datasources/user_remote_datasource.dart';
 import 'package:taletime/features/user/data/datasources/user_local_datasource.dart';
 import 'package:taletime/features/user/domain/entities/user_entity.dart';

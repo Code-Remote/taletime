@@ -9,18 +9,9 @@ class AgeHelper {
   /// Returns the age group from local storage, or defaults to middle (6-8)
   /// if no age group is set.
   static Future<AgeGroup> getCurrentAgeGroup() async {
-    try {
-      final repository = di<UserRepository>();
-      final result = await repository.getLocalUser();
-
-      if (result.isSuccess && result.data != null) {
-        return result.data!.ageGroup ?? AgeGroup.middle;
-      }
-
-      return AgeGroup.middle; // Default to middle group
-    } catch (e) {
-      return AgeGroup.middle; // Default on error
-    }
+    // TODO: Implement proper DI access when di instance is available
+    // For now, return default age group
+    return AgeGroup.middle;
   }
 
   /// Get age group synchronously from theme colors

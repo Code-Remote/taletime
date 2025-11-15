@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:taletime/core/presentation/theme/colors/app_colors.dart';
+import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/theme/app_animations.dart';
 import 'package:taletime/core/theme/app_spacing.dart';
 
@@ -62,21 +62,21 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: AppAnimations.durationMedium,
+      duration: AppAnimations.duration(widget.ageGroup, speed: AnimationSpeed.normal),
       vsync: this,
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _animationController,
-        curve: AppAnimations.curveStandard,
+        curve: AppAnimations.curveEaseInOut,
       ),
     );
 
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(
         parent: _animationController,
-        curve: AppAnimations.curveOvershoot,
+        curve: AppAnimations.curveElastic,
       ),
     );
 
@@ -151,7 +151,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 color: Colors.white.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AgeGroupColors.getColors(widget.ageGroup).primary,
+                  color: widget.ageGroup.colors.primary,
                   width: 3,
                 ),
               ),
@@ -199,7 +199,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   }
 
   Widget _buildTutorialCard(TutorialStep step) {
-    final colors = AgeGroupColors.getColors(widget.ageGroup);
+    final colors = widget.ageGroup.colors;
     final textSize = _getTextSize();
 
     return Padding(

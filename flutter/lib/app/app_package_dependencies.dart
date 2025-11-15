@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:taletime/core/di/di.dart';
 import 'package:taletime/core/network/api_client.dart';
 import 'package:taletime/core/network/api_token_provider.dart';
@@ -61,10 +62,12 @@ class AppPackageDependencies extends PackageDependencies {
 
     di.registerSingleton<LocalStorageService>(LocalStorageService());
 
-    // Text Size Service (depends on storage)
-    final localStorage = di.get<LocalStorageService>();
-    di.registerSingleton<TextSizeService>(
-      TextSizeService(preferences: localStorage.sharedPreferences),
+    // Text Size Service (depends on SharedPreferences)
+    di.registerSingletonAsync<TextSizeService>(
+      () async {
+        final prefs = await SharedPreferences.getInstance();
+        return TextSizeService(preferences: prefs);
+      },
       disposingFunc: (service) async => service.dispose(),
     );
 

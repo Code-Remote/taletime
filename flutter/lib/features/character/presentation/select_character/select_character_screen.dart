@@ -3,13 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bloc_presentation/bloc_presentation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:taletime/core/di/bloc_factory.dart';
-import 'package:taletime/core/domain/entities/age_group.dart';
+import 'package:taletime/core/theme/app_colors.dart';
+import 'package:taletime/core/theme/app_spacing.dart';
 import 'package:taletime/core/presentation/extensions/app_exception_extensions.dart';
 import 'package:taletime/core/presentation/widgets/age_aware_loading_widget.dart';
-import 'package:taletime/core/theme/theme.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:taletime/features/character/presentation/select_character/select_character_cubit.dart';
-import 'package:taletime/l10n/translation_service.dart';
 
 class SelectCharacterScreen extends StatelessWidget {
   const SelectCharacterScreen({
@@ -44,19 +43,17 @@ class _SelectCharacterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final appTheme = theme.extension<AppTheme>()!;
-    final t = context.read<TranslationService>().t;
+    final colorScheme = theme.colorScheme;
+    const ageGroup = AgeGroup.middle; // Default for character selection
 
     return BlocPresentationListener<SelectCharacterCubit, SelectCharacterEvent>(
       listener: (context, event) => _handleEvent(context, event),
       child: BlocBuilder<SelectCharacterCubit, SelectCharacterState>(
         builder: (context, state) {
           return Scaffold(
-            backgroundColor: appTheme.colors.background,
+            backgroundColor: colorScheme.surface,
             appBar: AppBar(
-              title: Text(t('character.select.title')),
-              backgroundColor: appTheme.colors.primary,
-              foregroundColor: appTheme.colors.onPrimary,
+              title: Text('Select Character'),
               elevation: 0,
             ),
             body: SafeArea(
@@ -65,29 +62,29 @@ class _SelectCharacterScreen extends StatelessWidget {
                   // Header section
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(appTheme.spacing.large),
+                    padding: EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: appTheme.colors.primary.withOpacity(0.1),
+                      color: colorScheme.primary.withOpacity(0.1),
                       borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(appTheme.cornerRadius.large),
-                        bottomRight: Radius.circular(appTheme.cornerRadius.large),
+                        bottomLeft: Radius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large)),
+                        bottomRight: Radius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large)),
                       ),
                     ),
                     child: Column(
                       children: [
                         Text(
-                          t('character.select.subtitle'),
+                          'Choose your character',
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            color: appTheme.colors.textPrimary,
+                            color: colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: appTheme.spacing.small),
+                        const SizedBox(height: AppSpacing.sm),
                         Text(
-                          t('character.select.instruction'),
+                          'Pick the image that looks most like your character',
                           style: theme.textTheme.bodyLarge?.copyWith(
-                            color: appTheme.colors.textSecondary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -98,14 +95,14 @@ class _SelectCharacterScreen extends StatelessWidget {
                   // Character grid or loading indicator
                   Expanded(
                     child: state.isGenerating
-                        ? _buildGeneratingView(context, state, appTheme, t)
+                        ? _buildGeneratingView(context, state, theme, ageGroup)
                         : state.generatedCharacters.isEmpty
-                            ? _buildEmptyView(context, appTheme, t)
-                            : _buildCharacterGrid(context, state, appTheme),
+                            ? _buildEmptyView(context, theme, ageGroup)
+                            : _buildCharacterGrid(context, state, theme, ageGroup),
                   ),
 
                   // Bottom action buttons
-                  _buildBottomActions(context, state, appTheme, t),
+                  _buildBottomActions(context, state, theme, ageGroup),
                 ],
               ),
             ),
@@ -118,11 +115,10 @@ class _SelectCharacterScreen extends StatelessWidget {
   Widget _buildGeneratingView(
     BuildContext context,
     SelectCharacterState state,
-    AppTheme appTheme,
-    String Function(String) t,
+    ThemeData theme,
+    AgeGroup ageGroup,
   ) {
-    // Use middle age group (6-8) as default for character generation
-    const ageGroup = AgeGroup.ages6to8;
+    final colorScheme = theme.colorScheme;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -130,22 +126,22 @@ class _SelectCharacterScreen extends StatelessWidget {
         AgeAwareLoadingWidget(
           ageGroup: ageGroup,
           size: 80,
-          message: t('character.select.generating'),
+          message: 'Generating character images...',
         ),
-        SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.lg),
         Container(
-          padding: EdgeInsets.symmetric(
+          padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.md,
           ),
           decoration: BoxDecoration(
-            color: AgeGroupColors.getPrimaryColor(ageGroup, context).withOpacity(0.1),
+            color: colorScheme.primary.withOpacity(0.1),
             borderRadius: BorderRadius.circular(AppSpacing.md),
           ),
           child: Text(
-            '${state.generatedCharacters.length} / 8 ${t("character.select.charactersGenerated")}',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: AgeGroupColors.getPrimaryColor(ageGroup, context),
+            '${state.generatedCharacters.length} / 8 characters generated',
+            style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colorScheme.primary,
                   fontWeight: FontWeight.bold,
                 ),
           ),
@@ -156,9 +152,10 @@ class _SelectCharacterScreen extends StatelessWidget {
 
   Widget _buildEmptyView(
     BuildContext context,
-    AppTheme appTheme,
-    String Function(String) t,
+    ThemeData theme,
+    AgeGroup ageGroup,
   ) {
+    final colorScheme = theme.colorScheme;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -166,29 +163,29 @@ class _SelectCharacterScreen extends StatelessWidget {
           Icon(
             Icons.auto_awesome,
             size: 64,
-            color: appTheme.colors.primary,
+            color: colorScheme.primary,
           ),
-          SizedBox(height: appTheme.spacing.large),
+          const SizedBox(height: AppSpacing.lg),
           Text(
-            t('character.select.empty'),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: appTheme.colors.textPrimary,
+            'No characters available',
+            style: theme.textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onSurface,
                 ),
           ),
-          SizedBox(height: appTheme.spacing.medium),
+          const SizedBox(height: AppSpacing.md),
           ElevatedButton.icon(
             onPressed: () => context.read<SelectCharacterCubit>().handleGenerateCharacters(),
             icon: const Icon(Icons.refresh),
-            label: Text(t('character.select.generate')),
+            label: Text('Generate Characters'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: appTheme.colors.primary,
-              foregroundColor: appTheme.colors.onPrimary,
-              padding: EdgeInsets.symmetric(
-                horizontal: appTheme.spacing.extraLarge,
-                vertical: appTheme.spacing.medium,
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xxl,
+                vertical: AppSpacing.md,
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(appTheme.cornerRadius.medium),
+                borderRadius: BorderRadius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.medium)),
               ),
             ),
           ),
@@ -200,16 +197,17 @@ class _SelectCharacterScreen extends StatelessWidget {
   Widget _buildCharacterGrid(
     BuildContext context,
     SelectCharacterState state,
-    AppTheme appTheme,
+    ThemeData theme,
+    AgeGroup ageGroup,
   ) {
     return Padding(
-      padding: EdgeInsets.all(appTheme.spacing.medium),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: GridView.builder(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           childAspectRatio: 0.85,
-          crossAxisSpacing: appTheme.spacing.medium,
-          mainAxisSpacing: appTheme.spacing.medium,
+          crossAxisSpacing: AppSpacing.md,
+          mainAxisSpacing: AppSpacing.md,
         ),
         itemCount: state.generatedCharacters.length,
         itemBuilder: (context, index) {
@@ -220,7 +218,8 @@ class _SelectCharacterScreen extends StatelessWidget {
             character: character,
             isSelected: isSelected,
             onTap: () => context.read<SelectCharacterCubit>().handleCharacterTap(index),
-            appTheme: appTheme,
+            theme: theme,
+            ageGroup: ageGroup,
           );
         },
       ),
@@ -230,13 +229,14 @@ class _SelectCharacterScreen extends StatelessWidget {
   Widget _buildBottomActions(
     BuildContext context,
     SelectCharacterState state,
-    AppTheme appTheme,
-    String Function(String) t,
+    ThemeData theme,
+    AgeGroup ageGroup,
   ) {
+    final colorScheme = theme.colorScheme;
     return Container(
-      padding: EdgeInsets.all(appTheme.spacing.large),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: appTheme.colors.surface,
+        color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -254,18 +254,18 @@ class _SelectCharacterScreen extends StatelessWidget {
                   ? null
                   : () => context.read<SelectCharacterCubit>().handleRegenerateTap(),
               icon: const Icon(Icons.refresh),
-              label: Text(t('character.select.regenerate')),
+              label: Text('Regenerate'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: appTheme.colors.primary,
-                side: BorderSide(color: appTheme.colors.primary),
-                padding: EdgeInsets.symmetric(vertical: appTheme.spacing.medium),
+                foregroundColor: colorScheme.primary,
+                side: BorderSide(color: colorScheme.primary),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(appTheme.cornerRadius.medium),
+                  borderRadius: BorderRadius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.medium)),
                 ),
               ),
             ),
           ),
-          SizedBox(width: appTheme.spacing.medium),
+          const SizedBox(width: AppSpacing.md),
           // Confirm button
           Expanded(
             child: ElevatedButton(
@@ -273,11 +273,11 @@ class _SelectCharacterScreen extends StatelessWidget {
                   ? () => context.read<SelectCharacterCubit>().handleConfirmSelectionTap()
                   : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: appTheme.colors.secondary,
-                foregroundColor: appTheme.colors.onSecondary,
-                padding: EdgeInsets.symmetric(vertical: appTheme.spacing.medium),
+                backgroundColor: colorScheme.secondary,
+                foregroundColor: colorScheme.onSecondary,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(appTheme.cornerRadius.medium),
+                  borderRadius: BorderRadius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.medium)),
                 ),
               ),
               child: state.isLoading
@@ -287,10 +287,10 @@ class _SelectCharacterScreen extends StatelessWidget {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor:
-                            AlwaysStoppedAnimation<Color>(appTheme.colors.onSecondary),
+                            AlwaysStoppedAnimation<Color>(colorScheme.onSecondary),
                       ),
                     )
-                  : Text(t('character.select.confirm')),
+                  : Text('Confirm Selection'),
             ),
           ),
         ],
@@ -299,23 +299,23 @@ class _SelectCharacterScreen extends StatelessWidget {
   }
 
   void _handleEvent(BuildContext context, SelectCharacterEvent event) {
-    final t = context.read<TranslationService>().t;
-    const ageGroup = AgeGroup.ages6to8; // Default for character generation
+    final colorScheme = Theme.of(context).colorScheme;
+    const ageGroup = AgeGroup.middle; // Default for character generation
 
     switch (event) {
       case SelectCharacterErrorEvent(:final exception):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(exception.getErrorMessage(ageGroup: ageGroup)),
-            backgroundColor: Theme.of(context).extension<AppTheme>()!.colors.error,
+            backgroundColor: colorScheme.error,
           ),
         );
 
       case CharacterSelectedSuccessfully(:final character):
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(t('character.select.saved_success')),
-            backgroundColor: Theme.of(context).extension<AppTheme>()!.colors.success,
+            content: Text('Character saved successfully!'),
+            backgroundColor: Colors.green,
           ),
         );
 
@@ -333,35 +333,38 @@ class _CharacterCard extends StatelessWidget {
     required this.character,
     required this.isSelected,
     required this.onTap,
-    required this.appTheme,
+    required this.theme,
+    required this.ageGroup,
   });
 
   final CharacterEntity character;
   final bool isSelected;
   final VoidCallback onTap;
-  final AppTheme appTheme;
+  final ThemeData theme;
+  final AgeGroup ageGroup;
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = theme.colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
           color: isSelected
-              ? appTheme.colors.primaryContainer
-              : appTheme.colors.surface,
-          borderRadius: BorderRadius.circular(appTheme.cornerRadius.large),
+              ? colorScheme.primaryContainer
+              : colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large)),
           border: Border.all(
             color: isSelected
-                ? appTheme.colors.primary
-                : appTheme.colors.outline,
+                ? colorScheme.primary
+                : colorScheme.outline,
             width: isSelected ? 3 : 1,
           ),
           boxShadow: [
             if (isSelected)
               BoxShadow(
-                color: appTheme.colors.primary.withOpacity(0.3),
+                color: colorScheme.primary.withOpacity(0.3),
                 blurRadius: 10,
                 spreadRadius: 2,
               )
@@ -380,7 +383,7 @@ class _CharacterCard extends StatelessWidget {
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(appTheme.cornerRadius.large - 1),
+                  top: Radius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1),
                 ),
                 child: character.imageUrl != null
                     ? Image.network(
@@ -394,23 +397,23 @@ class _CharacterCard extends StatelessWidget {
             ),
             // Character info
             Container(
-              padding: EdgeInsets.all(appTheme.spacing.small),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? appTheme.colors.primary
-                    : appTheme.colors.surface,
+                    ? colorScheme.primary
+                    : colorScheme.surface,
                 borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(appTheme.cornerRadius.large - 1),
+                  bottom: Radius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1),
                 ),
               ),
               child: Column(
                 children: [
                   Text(
                     character.name,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    style: theme.textTheme.bodyLarge?.copyWith(
                           color: isSelected
-                              ? appTheme.colors.onPrimary
-                              : appTheme.colors.textPrimary,
+                              ? colorScheme.onPrimary
+                              : colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                         ),
                     textAlign: TextAlign.center,
@@ -418,10 +421,10 @@ class _CharacterCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (isSelected) ...[
-                    SizedBox(height: appTheme.spacing.extraSmall),
+                    const SizedBox(height: AppSpacing.xxs),
                     Icon(
                       Icons.check_circle,
-                      color: appTheme.colors.onPrimary,
+                      color: colorScheme.onPrimary,
                       size: 20,
                     ),
                   ],
@@ -435,8 +438,9 @@ class _CharacterCard extends StatelessWidget {
   }
 
   Widget _buildPlaceholder(BuildContext context) {
+    final colorScheme = theme.colorScheme;
     return Container(
-      color: appTheme.colors.primaryContainer,
+      color: colorScheme.primaryContainer,
       child: Center(
         child: Text(
           character.type.emoji,

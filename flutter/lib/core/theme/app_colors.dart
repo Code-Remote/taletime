@@ -210,6 +210,11 @@ class AgeGroupColors {
     required this.shadow,
   });
 
+  // Convenience getters for Material Design 3 compatibility
+  Color get onSurfaceVariant => onSurface;
+  Color get outline => divider;
+  Color get accent => secondary;
+
   ColorScheme toColorScheme({Brightness brightness = Brightness.light}) {
     return ColorScheme(
       brightness: brightness,

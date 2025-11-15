@@ -49,6 +49,7 @@ class SettingsDependencies extends PackageDependencies {
           authenticationRepository: di(),
           countryRepository: di(),
           userRepository: userRepository,
+          textSizeService: di(),
           initialUserState: currentUserState,
         );
       },

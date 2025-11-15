@@ -27,14 +27,19 @@ class StoryCubit extends Cubit<StoryState>
     safeEmit(state.copyWith(isLoading: true));
 
     // TODO: Replace with your actual repository method
-    final result = await _repository.getStory();
+    // Note: This requires a story ID - you should pass it as a parameter
+    final result = await _repository.getAllStories();
 
     if (result.isSuccess) {
-      final story = result.data!;
-      safeEmit(state.copyWith(
-        isLoading: false,
-        story: story,
-      ));
+      final stories = result.data!;
+      if (stories.isNotEmpty) {
+        safeEmit(state.copyWith(
+          isLoading: false,
+          story: stories.first,
+        ));
+      } else {
+        safeEmit(state.copyWith(isLoading: false));
+      }
     } else {
       safeEmit(state.copyWith(isLoading: false));
       safeEmitPresentation(StoryEventError(result.exception));

@@ -111,20 +111,23 @@ class DeeplinkCubit extends Cubit<DeeplinkState> with BlocPresentationMixin<Deep
       if (currentUserState.isAuthenticated && currentUserState.user != null) {
         final currentUserEmail = currentUserState.user!.email;
 
-        // Check if the deeplink is for the same account
-        if (currentUserEmail.toLowerCase() == deeplinkEmail!.toLowerCase()) {
-          // User is already logged in with the same account
-          safeEmitPresentation(DeeplinkErrorEvent(DeeplinkExceptionAlreadyLoggedInForAccount(email: currentUserEmail)));
-        } else {
-          // User is logged in with a different account
-          safeEmitPresentation(
-            DeeplinkErrorEvent(
-              DeeplinkExceptionAlreadyLoggedInDifferentAccount(
-                currentEmail: currentUserEmail,
-                deeplinkEmail: deeplinkEmail,
+        // Safety check for email
+        if (currentUserEmail != null && deeplinkEmail != null) {
+          // Check if the deeplink is for the same account
+          if (currentUserEmail.toLowerCase() == deeplinkEmail.toLowerCase()) {
+            // User is already logged in with the same account
+            safeEmitPresentation(DeeplinkErrorEvent(DeeplinkExceptionAlreadyLoggedInForAccount(email: currentUserEmail)));
+          } else {
+            // User is logged in with a different account
+            safeEmitPresentation(
+              DeeplinkErrorEvent(
+                DeeplinkExceptionAlreadyLoggedInDifferentAccount(
+                  currentEmail: currentUserEmail,
+                  deeplinkEmail: deeplinkEmail,
+                ),
               ),
-            ),
-          );
+            );
+          }
         }
         return;
       }

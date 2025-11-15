@@ -2,7 +2,7 @@ import 'package:taletime/core/exceptions/app_exception.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/usecases/usecase.dart';
 import 'package:taletime/core/utils/result.dart';
-import 'package:taletime/features/character/domain/entities/character.dart';
+import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:taletime/features/story/domain/entities/story.dart';
 import 'package:taletime/features/story/domain/entities/story_setting.dart';
 import 'package:taletime/features/story/domain/repositories/story_repository.dart';
@@ -25,14 +25,14 @@ class CreateStory implements UseCase<Story, CreateStoryParams> {
     );
   }
 
-  String _generateTitle(Character character, StorySetting setting) {
+  String _generateTitle(CharacterEntity character, StorySetting setting) {
     return '${character.name}\'s Adventure in ${setting.name}';
   }
 }
 
 class CreateStoryParams {
   final String? title;
-  final Character character;
+  final CharacterEntity character;
   final StorySetting setting;
   final String storyTemplate;
   final AgeGroup ageGroup;

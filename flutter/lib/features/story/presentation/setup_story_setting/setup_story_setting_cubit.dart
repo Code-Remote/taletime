@@ -37,10 +37,10 @@ class SetupStorySettingCubit extends Cubit<SetupStorySettingState>
     safeEmit(state.copyWith(isLoading: true));
 
     // Get the user's age group
-    final userResult = await _userRepository.getUser();
+    final userResult = await _userRepository.getCurrentUser();
     if (userResult.isFailure) {
       safeEmit(state.copyWith(isLoading: false));
-      safeEmitPresentation(SetupStorySettingEventError(userResult.error!));
+      safeEmitPresentation(SetupStorySettingEventError(userResult.exception));
       return;
     }
 

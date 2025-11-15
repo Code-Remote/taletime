@@ -1,5 +1,6 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:taletime/core/domain/entities/age_group.dart';
+import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/theme/theme.dart';
 
 /// Age-appropriate loading animation widget
@@ -56,11 +57,11 @@ class _AgeAwareLoadingWidgetState extends State<AgeAwareLoadingWidget>
 
   Duration _getAnimationDuration() {
     switch (widget.ageGroup) {
-      case AgeGroup.ages3to5:
+      case AgeGroup.young:
         return const Duration(milliseconds: 800); // Faster, more playful
-      case AgeGroup.ages6to8:
+      case AgeGroup.middle:
         return const Duration(milliseconds: 1200); // Medium speed
-      case AgeGroup.ages9to12:
+      case AgeGroup.older:
         return const Duration(milliseconds: 1500); // Slower, more refined
     }
   }
@@ -80,11 +81,7 @@ class _AgeAwareLoadingWidgetState extends State<AgeAwareLoadingWidget>
           Text(
             widget.message!,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: widget.color ??
-                      AgeGroupColors.getPrimaryColor(
-                        widget.ageGroup,
-                        context,
-                      ),
+                  color: widget.color ?? widget.ageGroup.colors.primary,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -95,11 +92,11 @@ class _AgeAwareLoadingWidgetState extends State<AgeAwareLoadingWidget>
 
   Widget _buildAnimation() {
     switch (widget.ageGroup) {
-      case AgeGroup.ages3to5:
+      case AgeGroup.young:
         return _buildBouncingCircles();
-      case AgeGroup.ages6to8:
+      case AgeGroup.middle:
         return _buildSpinningStars();
-      case AgeGroup.ages9to12:
+      case AgeGroup.older:
         return _buildSmoothProgress();
     }
   }
@@ -107,9 +104,9 @@ class _AgeAwareLoadingWidgetState extends State<AgeAwareLoadingWidget>
   /// Bouncing colorful circles for ages 3-5
   Widget _buildBouncingCircles() {
     final colors = [
-      AgeGroupColors.getPrimaryColor(widget.ageGroup, context),
-      AgeGroupColors.getSecondaryColor(widget.ageGroup, context),
-      AgeGroupColors.getAccentColor(widget.ageGroup, context),
+      widget.ageGroup.colors.primary,
+      widget.ageGroup.colors.secondary,
+      widget.ageGroup.colors.tertiary,
     ];
 
     return AnimatedBuilder(
@@ -148,8 +145,7 @@ class _AgeAwareLoadingWidgetState extends State<AgeAwareLoadingWidget>
 
   /// Spinning stars for ages 6-8
   Widget _buildSpinningStars() {
-    final color =
-        widget.color ?? AgeGroupColors.getPrimaryColor(widget.ageGroup, context);
+    final color = widget.color ?? widget.ageGroup.colors.primary;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -157,10 +153,10 @@ class _AgeAwareLoadingWidgetState extends State<AgeAwareLoadingWidget>
         return Stack(
           alignment: Alignment.center,
           children: List.generate(8, (index) {
-            final angle = (index / 8) * 2 * 3.14159;
+            final angle = (index / 8) * 2 * pi;
             final radius = widget.size / 3;
-            final x = radius * (angle + _controller.value * 2 * 3.14159).cos();
-            final y = radius * (angle + _controller.value * 2 * 3.14159).sin();
+            final x = radius * cos(angle + _controller.value * 2 * pi);
+            final y = radius * sin(angle + _controller.value * 2 * pi);
             final opacity = (1 - index / 8).clamp(0.2, 1.0);
 
             return Transform.translate(
@@ -182,8 +178,7 @@ class _AgeAwareLoadingWidgetState extends State<AgeAwareLoadingWidget>
 
   /// Smooth circular progress for ages 9-12
   Widget _buildSmoothProgress() {
-    final color =
-        widget.color ?? AgeGroupColors.getPrimaryColor(widget.ageGroup, context);
+    final color = widget.color ?? widget.ageGroup.colors.primary;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -233,10 +228,10 @@ class _CircularProgressPainter extends CustomPainter {
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
 
-    final sweepAngle = 2 * 3.14159 * progress;
+    final sweepAngle = 2 * pi * progress;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius - 2),
-      -3.14159 / 2, // Start from top
+      -pi / 2, // Start from top
       sweepAngle,
       false,
       progressPaint,

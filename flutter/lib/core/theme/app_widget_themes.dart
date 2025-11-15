@@ -183,7 +183,7 @@ class AppWidgetThemes {
 }
 
 // Theme data classes for custom widgets
-class StoryPageTheme {
+class StoryPageTheme extends ThemeExtension<StoryPageTheme> {
   final AgeGroup ageGroup;
   final double imageHeight;
   final double imageHeightExpanded;
@@ -205,9 +205,15 @@ class StoryPageTheme {
     required this.pageFlipDuration,
     required this.textRevealDuration,
   });
+
+  @override
+  ThemeExtension<StoryPageTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<StoryPageTheme> lerp(ThemeExtension<StoryPageTheme>? other, double t) => this;
 }
 
-class CharacterSelectorTheme {
+class CharacterSelectorTheme extends ThemeExtension<CharacterSelectorTheme> {
   final AgeGroup ageGroup;
   final int gridCrossAxisCount;
   final double gridAspectRatio;
@@ -225,9 +231,15 @@ class CharacterSelectorTheme {
     required this.nameTextStyle,
     required this.revealDuration,
   });
+
+  @override
+  ThemeExtension<CharacterSelectorTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<CharacterSelectorTheme> lerp(ThemeExtension<CharacterSelectorTheme>? other, double t) => this;
 }
 
-class ChoiceButtonTheme {
+class ChoiceButtonTheme extends ThemeExtension<ChoiceButtonTheme> {
   final AgeGroup ageGroup;
   final double minHeight;
   final TextStyle textStyle;
@@ -245,9 +257,15 @@ class ChoiceButtonTheme {
     required this.hoverColor,
     required this.pressedColor,
   });
+
+  @override
+  ThemeExtension<ChoiceButtonTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<ChoiceButtonTheme> lerp(ThemeExtension<ChoiceButtonTheme>? other, double t) => this;
 }
 
-class LoadingIndicatorTheme {
+class LoadingIndicatorTheme extends ThemeExtension<LoadingIndicatorTheme> {
   final AgeGroup ageGroup;
   final double size;
   final Color color;
@@ -265,9 +283,15 @@ class LoadingIndicatorTheme {
     required this.messageTextStyle,
     required this.animationDuration,
   });
+
+  @override
+  ThemeExtension<LoadingIndicatorTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<LoadingIndicatorTheme> lerp(ThemeExtension<LoadingIndicatorTheme>? other, double t) => this;
 }
 
-class StoryTemplateTheme {
+class StoryTemplateTheme extends ThemeExtension<StoryTemplateTheme> {
   final AgeGroup ageGroup;
   final TextStyle baseTextStyle;
   final TextStyle keywordTextStyle;
@@ -281,9 +305,15 @@ class StoryTemplateTheme {
     required this.highlightColor,
     required this.selectionListDecoration,
   });
+
+  @override
+  ThemeExtension<StoryTemplateTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<StoryTemplateTheme> lerp(ThemeExtension<StoryTemplateTheme>? other, double t) => this;
 }
 
-class AgeSelectorTheme {
+class AgeSelectorTheme extends ThemeExtension<AgeSelectorTheme> {
   final AgeGroupColors youngChildColors;
   final AgeGroupColors middleChildColors;
   final AgeGroupColors olderChildColors;
@@ -301,9 +331,15 @@ class AgeSelectorTheme {
     required this.titleStyle,
     required this.subtitleStyle,
   });
+
+  @override
+  ThemeExtension<AgeSelectorTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<AgeSelectorTheme> lerp(ThemeExtension<AgeSelectorTheme>? other, double t) => this;
 }
 
-class MenuButtonTheme {
+class MenuButtonTheme extends ThemeExtension<MenuButtonTheme> {
   final AgeGroup ageGroup;
   final double minHeight;
   final double iconSize;
@@ -319,9 +355,15 @@ class MenuButtonTheme {
     required this.decoration,
     required this.animationDuration,
   });
+
+  @override
+  ThemeExtension<MenuButtonTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<MenuButtonTheme> lerp(ThemeExtension<MenuButtonTheme>? other, double t) => this;
 }
 
-class SettingSelectorTheme {
+class SettingSelectorTheme extends ThemeExtension<SettingSelectorTheme> {
   final AgeGroup ageGroup;
   final double cardSize;
   final double iconSize;
@@ -335,9 +377,15 @@ class SettingSelectorTheme {
     required this.labelStyle,
     required this.decoration,
   });
+
+  @override
+  ThemeExtension<SettingSelectorTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<SettingSelectorTheme> lerp(ThemeExtension<SettingSelectorTheme>? other, double t) => this;
 }
 
-class ProgressIndicatorTheme {
+class ProgressIndicatorTheme extends ThemeExtension<ProgressIndicatorTheme> {
   final AgeGroup ageGroup;
   final double height;
   final Color backgroundColor;
@@ -355,9 +403,15 @@ class ProgressIndicatorTheme {
     required this.borderRadius,
     required this.textStyle,
   });
+
+  @override
+  ThemeExtension<ProgressIndicatorTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<ProgressIndicatorTheme> lerp(ThemeExtension<ProgressIndicatorTheme>? other, double t) => this;
 }
 
-class CelebrationTheme {
+class CelebrationTheme extends ThemeExtension<CelebrationTheme> {
   final AgeGroup ageGroup;
   final Duration duration;
   final List<Color> confettiColors;
@@ -371,4 +425,10 @@ class CelebrationTheme {
     required this.messageTextStyle,
     required this.starSize,
   });
+
+  @override
+  ThemeExtension<CelebrationTheme> copyWith() => this;
+
+  @override
+  ThemeExtension<CelebrationTheme> lerp(ThemeExtension<CelebrationTheme>? other, double t) => this;
 }

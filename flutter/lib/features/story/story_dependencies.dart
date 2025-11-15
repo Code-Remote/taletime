@@ -78,7 +78,7 @@ class StoryDependencies extends PackageDependencies {
     );
 
     // Register story end share cubit with parameter (Story)
-    di.registerFactoryParam<StoryEndShareCubit, Story>(
+    di.registerFactoryWithParam<StoryEndShareCubit, Story>(
       (story) => StoryEndShareCubit(
         repository: di(),
         story: story,

@@ -195,36 +195,26 @@ GoRouter _createRouter() => GoRouter(
       path: AppRoutes.storySetupPath,
       name: AppRoutes.storySetup,
       builder: (context, state) {
-        final character = state.extra as Character?;
-        if (character == null) {
-          return const PlaceholderScreen(routeName: 'Story Setup Error - No Character');
-        }
-        return SetupStorySettingScreen(character: character);
+        // SetupStorySettingScreen doesn't take parameters
+        return const SetupStorySettingScreen();
       },
     ),
     GoRoute(
       path: '/story/setup-storyline',
       name: 'setupStoryline',
       builder: (context, state) {
-        final extra = state.extra as Map<String, dynamic>?;
-        if (extra == null) {
-          return const PlaceholderScreen(routeName: 'Setup Storyline Error - Missing data');
-        }
-        return SetupStorylineScreen(
-          character: extra['character'] as Character,
-          setting: extra['setting'] as String,
-        );
+        // SetupStorylineScreen doesn't take parameters
+        return const SetupStorylineScreen();
       },
     ),
     GoRoute(
       path: AppRoutes.storyTalePath,
       name: AppRoutes.storyTale,
       builder: (context, state) {
-        final story = state.extra as Story?;
-        if (story == null) {
-          return const PlaceholderScreen(routeName: 'Story Tale Error - No Story');
-        }
-        return StoryTaleScreen(story: story);
+        // Extract storyId from query parameters or extra
+        final storyId = state.uri.queryParameters['storyId'] ??
+                       (state.extra as Map<String, dynamic>?)?['storyId'] as String?;
+        return StoryTaleScreen(storyId: storyId);
       },
     ),
     GoRoute(

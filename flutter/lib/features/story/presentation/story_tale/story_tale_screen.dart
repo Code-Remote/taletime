@@ -30,14 +30,18 @@ class StoryTaleScreen extends StatelessWidget {
           }
           return cubit;
         },
-        child: _StoryTaleScreen(ageGroup: ageGroup),
+        child: _StoryTaleScreen(ageGroup: ageGroup, storyId: storyId),
       );
 }
 
 class _StoryTaleScreen extends StatelessWidget {
-  const _StoryTaleScreen({required this.ageGroup});
+  const _StoryTaleScreen({
+    required this.ageGroup,
+    this.storyId,
+  });
 
   final AgeGroup ageGroup;
+  final String? storyId;
 
   @override
   Widget build(BuildContext context) {

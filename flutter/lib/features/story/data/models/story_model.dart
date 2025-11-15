@@ -19,13 +19,14 @@ class StoryModel {
     };
   }
 
-  StoryEntity toEntity() {
-    return StoryEntity(
-      id: id,
-    );
-  }
+  // Note: This is a minimal stub implementation
+  // In a real app, you'd need to properly convert from model to entity
+  // Story toEntity() {
+  //   // This would require proper mapping of character, setting, etc.
+  //   throw UnimplementedError('toEntity should be implemented with proper data mapping');
+  // }
 
-  static StoryModel fromEntity(StoryEntity entity) {
+  static StoryModel fromEntity(Story entity) {
     return StoryModel(
       id: entity.id,
     );

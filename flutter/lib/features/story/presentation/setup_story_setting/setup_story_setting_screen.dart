@@ -102,7 +102,7 @@ class _SetupStorySettingScreen extends StatelessWidget {
           color: isSelected
               ? theme.colorScheme.primary.withOpacity(0.1)
               : theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          borderRadius: BorderRadius.circular(AppSpacing.lg),
           border: Border.all(
             color: isSelected
                 ? theme.colorScheme.primary
@@ -166,7 +166,7 @@ class _SetupStorySettingScreen extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.all(AppSpacing.lg),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderRadius: BorderRadius.circular(AppSpacing.md),
         ),
       ),
       child: Text(

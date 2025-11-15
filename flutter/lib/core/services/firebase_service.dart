@@ -6,7 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
 import 'package:taletime/core/utils/result.dart';
-// import 'package:taletime/firebase_options.dart';
+import 'package:taletime/firebase_options.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 

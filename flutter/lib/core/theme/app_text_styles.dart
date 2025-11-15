@@ -445,4 +445,31 @@ class AppTextStyles {
       height: 1.4,
     );
   }
+
+  // Display large style
+  static TextStyle displayLarge(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
+    final textTheme = createTextTheme(ageGroup, textScale: textScale);
+    return textTheme.displayLarge!;
+  }
+
+  // Headline medium style
+  static TextStyle headlineMedium(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
+    final textTheme = createTextTheme(ageGroup, textScale: textScale);
+    return textTheme.headlineMedium!;
+  }
+
+  // Body large style
+  static TextStyle bodyLarge(
+    AgeGroup ageGroup, {
+    TextSizeScale textScale = TextSizeScale.medium,
+  }) {
+    final textTheme = createTextTheme(ageGroup, textScale: textScale);
+    return textTheme.bodyLarge!;
+  }
 }

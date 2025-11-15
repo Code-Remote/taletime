@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:taletime/core/presentation/theme/colors/app_colors.dart';
+import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/presentation/widgets/tutorial_overlay.dart';
 import 'package:taletime/core/services/tutorial_service.dart';
 
@@ -23,7 +23,7 @@ class HelpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AgeGroupColors.getColors(ageGroup);
+    final colors = ageGroup.colors;
 
     return IconButton(
       icon: Icon(

@@ -1,5 +1,6 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:taletime/core/domain/entities/age_group.dart';
+import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/theme/theme.dart';
 
 /// Simple loading indicator for inline use
@@ -78,7 +79,7 @@ class LoadingOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Get age group from context or use default
-    final effectiveAgeGroup = ageGroup ?? AgeGroup.ages6to8;
+    final effectiveAgeGroup = ageGroup ?? AgeGroup.middle;
 
     return Container(
       color: Colors.black.withOpacity(0.7),
@@ -106,10 +107,7 @@ class LoadingOverlay extends StatelessWidget {
                 Text(
                   message!,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AgeGroupColors.getPrimaryColor(
-                          effectiveAgeGroup,
-                          context,
-                        ),
+                        color: effectiveAgeGroup.colors.primary,
                       ),
                   textAlign: TextAlign.center,
                 ),
@@ -161,13 +159,13 @@ class _AnimatedLoadingIndicatorState extends State<_AnimatedLoadingIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final color = AgeGroupColors.getPrimaryColor(widget.ageGroup, context);
+    final color = widget.ageGroup.colors.primary;
 
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
         return Transform.rotate(
-          angle: _controller.value * 2 * 3.14159,
+          angle: _controller.value * 2 * pi,
           child: CustomPaint(
             painter: _LoadingRingPainter(
               progress: _controller.value,
@@ -201,8 +199,8 @@ class _LoadingRingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // Draw arc
-    final startAngle = -3.14159 / 2;
-    final sweepAngle = 3.14159 * 1.5; // 270 degrees
+    final startAngle = -pi / 2;
+    final sweepAngle = pi * 1.5; // 270 degrees
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),

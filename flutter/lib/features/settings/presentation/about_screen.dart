@@ -236,7 +236,7 @@ class _HelpSection extends StatelessWidget {
             'description': 'Choose settings that influence your story\'s themes and events.',
           },
           {
-            'icon': Icons.directions_alt,
+            'icon': Icons.alt_route,
             'title': 'Interactive Storytelling',
             'description': 'Make decisions that create unique branching narratives.',
           },

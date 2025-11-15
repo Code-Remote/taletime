@@ -7,6 +7,8 @@ import 'package:taletime/core/services/firebase_ai_service.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:taletime/features/character/domain/exceptions/character_exceptions.dart';
 import 'package:taletime/features/user/domain/repositories/user_repository.dart';
+import 'package:taletime/core/theme/app_colors.dart';
+import 'package:taletime/core/utils/fallback_content_provider.dart';
 
 /// Repository implementation for Character
 ///
@@ -114,12 +116,12 @@ class CharacterRepositoryImpl implements CharacterRepository {
   }) async {
     try {
       // Get user age for age-appropriate content
-      final userResult = await _userRepository.getUser();
+      final userResult = await _userRepository.getCurrentUser();
       if (userResult.isFailure) {
         return Result.failure(userResult.exception!);
       }
 
-      final ageGroup = userResult.data!.ageGroup;
+      final ageGroup = userResult.data!.ageGroup ?? AgeGroup.middle;
 
       // Use Firebase AI to generate character names
       final result = await _firebaseAIService.generateCharacterNames(
@@ -131,13 +133,13 @@ class CharacterRepositoryImpl implements CharacterRepository {
       if (result.isSuccess) {
         return Result.success(result.data!);
       } else {
-        // Fall back to mock data if AI generation fails
-        final names = _getMockNames(type);
+        // Fall back to fallback names if AI generation fails
+        final names = FallbackContentProvider.getCharacterNames(type);
         return Result.success(names);
       }
     } catch (e) {
-      // Fall back to mock data on any error
-      final names = _getMockNames(type);
+      // Fall back to fallback names on any error
+      final names = FallbackContentProvider.getCharacterNames(type);
       return Result.success(names);
     }
   }
@@ -148,12 +150,46 @@ class CharacterRepositoryImpl implements CharacterRepository {
     required bool isReference,
   }) async {
     try {
-      // TODO: Integrate with Firebase AI using NanoBanana model
-      // For now, return a placeholder
-      await Future.delayed(const Duration(seconds: 2));
-      return Result.success('https://placeholder.com/character.png');
+      // Get user age for age-appropriate content
+      final userResult = await _userRepository.getCurrentUser();
+      if (userResult.isFailure) {
+        // Use fallback image if we can't get user age
+        final fallbackImage = FallbackContentProvider.getFallbackCharacterImage(
+          character.type,
+          character.colorPreferences,
+        );
+        return Result.success(fallbackImage);
+      }
+
+      final ageGroup = userResult.data!.ageGroup ?? AgeGroup.middle;
+
+      // Try to generate image with Firebase AI
+      final result = await _firebaseAIService.generateCharacterImage(
+        characterName: character.name,
+        characterType: character.type,
+        traits: character.traits,
+        colors: character.colorPreferences,
+        ageGroup: ageGroup,
+        isReference: isReference,
+      );
+
+      if (result.isSuccess) {
+        return Result.success(result.data!);
+      } else {
+        // Fall back to SVG-based image if AI generation fails
+        final fallbackImage = FallbackContentProvider.getFallbackCharacterImage(
+          character.type,
+          character.colorPreferences,
+        );
+        return Result.success(fallbackImage);
+      }
     } catch (e) {
-      return Result.failure(CharacterExceptionGenerationFailed());
+      // Fall back to SVG-based image on any error
+      final fallbackImage = FallbackContentProvider.getFallbackCharacterImage(
+        character.type,
+        character.colorPreferences,
+      );
+      return Result.success(fallbackImage);
     }
   }
 
@@ -186,19 +222,6 @@ class CharacterRepositoryImpl implements CharacterRepository {
       return Result.success(colors);
     } catch (e) {
       return Result.failure(CharacterExceptionDataLoadFailed());
-    }
-  }
-
-  List<String> _getMockNames(CharacterType type) {
-    switch (type) {
-      case CharacterType.animal:
-        return ['Leo the Brave', 'Luna the Wise', 'Max the Swift', 'Ruby the Kind', 'Ollie the Clever'];
-      case CharacterType.mythical:
-        return ['Sparkle', 'Moonbeam', 'Stardust', 'Rainbow', 'Crystal'];
-      case CharacterType.person:
-        return ['Captain Adventure', 'Princess Star', 'Knight Valor', 'Explorer Sam', 'Hero Alex'];
-      case CharacterType.robot:
-        return ['Robo-Max', 'Techie', 'Circuit', 'Bolt', 'Gizmo'];
     }
   }
 

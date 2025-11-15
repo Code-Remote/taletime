@@ -135,7 +135,7 @@ class SelectCharacterCubit extends Cubit<SelectCharacterState>
     final selectedCharacter = state.generatedCharacters[state.selectedCharacterIndex!];
 
     // Save character to repository
-    final saveResult = await _saveCharacter(selectedCharacter);
+    final saveResult = await _saveCharacter(SaveCharacterParams(character: selectedCharacter));
 
     if (saveResult.isSuccess) {
       // Set as current character for story creation

@@ -2,6 +2,7 @@ import 'package:taletime/core/exceptions/app_exception.dart';
 import 'package:taletime/core/usecases/usecase.dart';
 import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/features/story/domain/entities/story.dart';
+import 'package:taletime/features/story/domain/entities/story_event.dart';
 import 'package:taletime/features/story/domain/entities/story_page.dart';
 import 'package:taletime/features/story/domain/repositories/story_repository.dart';
 
@@ -20,7 +21,7 @@ class GenerateStoryPage implements UseCase<StoryPage, GenerateStoryPageParams> {
     );
 
     if (contentResult.isFailure) {
-      return Result.failure(contentResult.error!);
+      return Result.failure(contentResult.exception!);
     }
 
     // Generate image for the page
@@ -31,7 +32,7 @@ class GenerateStoryPage implements UseCase<StoryPage, GenerateStoryPageParams> {
     );
 
     if (imageResult.isFailure) {
-      return Result.failure(imageResult.error!);
+      return Result.failure(imageResult.exception!);
     }
 
     // Create the story page
@@ -50,7 +51,7 @@ class GenerateStoryPage implements UseCase<StoryPage, GenerateStoryPageParams> {
     );
 
     if (updatedStoryResult.isFailure) {
-      return Result.failure(updatedStoryResult.error!);
+      return Result.failure(updatedStoryResult.exception!);
     }
 
     return Result.success(page);

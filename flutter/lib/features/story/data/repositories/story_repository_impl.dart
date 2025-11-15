@@ -13,6 +13,8 @@ import 'package:taletime/features/story/domain/constants/story_constants.dart';
 import 'package:taletime/features/story/domain/exceptions/story_exceptions.dart';
 import 'package:taletime/features/character/domain/repositories/character_repository.dart';
 import 'package:taletime/features/user/domain/repositories/user_repository.dart';
+import 'package:taletime/core/theme/app_colors.dart';
+import 'package:taletime/core/utils/fallback_content_provider.dart';
 import 'package:uuid/uuid.dart';
 
 /// Repository implementation for Story
@@ -247,7 +249,7 @@ class StoryRepositoryImpl implements StoryRepository {
       final characterResult = await _characterRepository.getCharacterById(characterId);
       if (characterResult.isFailure) {
         return Result.failure(
-          AppException(message: 'Character not found: ${characterResult.error?.message}'),
+          AppException(message: 'Character not found: ${characterResult.exception.message}'),
         );
       }
       var character = characterResult.data!;
@@ -259,7 +261,7 @@ class StoryRepositoryImpl implements StoryRepository {
           AppException(message: 'User age group not found'),
         );
       }
-      final ageGroup = userResult.data!.ageGroup;
+      final ageGroup = userResult.data!.ageGroup ?? AgeGroup.middle;
 
       // Generate character reference image if not already exists
       if (character.imageUrl == null || character.imageUrl!.isEmpty) {
@@ -275,7 +277,7 @@ class StoryRepositoryImpl implements StoryRepository {
         if (imageResult.isFailure) {
           return Result.failure(
             AppException(
-              message: 'Failed to generate character reference image: ${imageResult.error?.message}',
+              message: 'Failed to generate character reference image: ${imageResult.exception.message}',
             ),
           );
         }
@@ -284,7 +286,7 @@ class StoryRepositoryImpl implements StoryRepository {
         character = character.copyWith(imageUrl: imageResult.data!);
 
         // Save updated character
-        await _characterRepository.updateCharacter(character);
+        await _characterRepository.saveCharacter(character);
       }
 
       // Create story ID
@@ -307,26 +309,30 @@ class StoryRepositoryImpl implements StoryRepository {
           previousChoice: previousChoice,
         );
 
+        String pageText;
         if (contentResult.isFailure) {
-          return Result.failure(
-            AppException(
-              message: 'Failed to generate content for page $pageNumber: ${contentResult.error?.message}',
-            ),
+          // Use fallback content if AI generation fails
+          print('Warning: Failed to generate content for page $pageNumber, using fallback');
+          pageText = FallbackContentProvider.getStoryText(
+            ageGroup,
+            pageNumber,
+            characterName: character.name,
           );
+        } else {
+          pageText = contentResult.data!;
         }
-
-        final pageText = contentResult.data!;
 
         // Generate event for pages 3 and 6
         StoryEvent? event;
         if (StoryConstants.isEventPage(pageNumber)) {
+          final eventNumber = pageNumber == StoryConstants.firstEventPage ? 1 : 2;
           final eventResult = await _aiService.generateStoryEvent(
             characterName: character.name,
             characterType: character.type,
             traits: character.traits,
             setting: setting.name,
             currentSituation: pageText,
-            eventNumber: pageNumber == StoryConstants.firstEventPage ? 1 : 2,
+            eventNumber: eventNumber,
             ageGroup: ageGroup,
           );
 
@@ -348,6 +354,30 @@ class StoryRepositoryImpl implements StoryRepository {
                 ),
               ],
             );
+          } else {
+            // Use fallback event data if AI generation fails
+            print('Warning: Failed to generate event for page $pageNumber, using fallback');
+            final fallbackEvent = FallbackContentProvider.getEventData(
+              ageGroup,
+              eventNumber,
+              characterName: character.name,
+            );
+            event = StoryEvent(
+              id: _uuid.v4(),
+              description: fallbackEvent.description,
+              choices: [
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: fallbackEvent.choice1Text,
+                  icon: fallbackEvent.choice1Icon,
+                ),
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: fallbackEvent.choice2Text,
+                  icon: fallbackEvent.choice2Icon,
+                ),
+              ],
+            );
           }
         }
 
@@ -365,8 +395,12 @@ class StoryRepositoryImpl implements StoryRepository {
         if (imageResult.isSuccess) {
           pageImageUrl = imageResult.data!;
         } else {
-          // Log warning but continue - we can show placeholder images
-          print('Warning: Failed to generate image for page $pageNumber: ${imageResult.error?.message}');
+          // Use fallback scene image if AI generation fails
+          print('Warning: Failed to generate image for page $pageNumber, using fallback scene');
+          pageImageUrl = FallbackContentProvider.getFallbackSceneImage(
+            setting.name,
+            ageGroup,
+          );
         }
 
         // Create the page
@@ -476,15 +510,18 @@ class StoryRepositoryImpl implements StoryRepository {
           previousChoice: choiceText,
         );
 
+        String pageText;
         if (contentResult.isFailure) {
-          return Result.failure(
-            AppException(
-              message: 'Failed to regenerate content for page $pageNumber: ${contentResult.error?.message}',
-            ),
+          // Use fallback content if AI generation fails
+          print('Warning: Failed to regenerate content for page $pageNumber, using fallback');
+          pageText = FallbackContentProvider.getStoryText(
+            story.ageGroup,
+            pageNumber,
+            characterName: story.character.name,
           );
+        } else {
+          pageText = contentResult.data!;
         }
-
-        final pageText = contentResult.data!;
 
         // Generate event for page 6 if we're regenerating from page 3
         StoryEvent? event;
@@ -517,6 +554,30 @@ class StoryRepositoryImpl implements StoryRepository {
                 ),
               ],
             );
+          } else {
+            // Use fallback event data if AI generation fails
+            print('Warning: Failed to regenerate event for page $pageNumber, using fallback');
+            final fallbackEvent = FallbackContentProvider.getEventData(
+              story.ageGroup,
+              2, // This will be the second event (page 6)
+              characterName: story.character.name,
+            );
+            event = StoryEvent(
+              id: _uuid.v4(),
+              description: fallbackEvent.description,
+              choices: [
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: fallbackEvent.choice1Text,
+                  icon: fallbackEvent.choice1Icon,
+                ),
+                StoryChoice(
+                  id: _uuid.v4(),
+                  text: fallbackEvent.choice2Text,
+                  icon: fallbackEvent.choice2Icon,
+                ),
+              ],
+            );
           }
         }
 
@@ -534,8 +595,12 @@ class StoryRepositoryImpl implements StoryRepository {
         if (imageResult.isSuccess) {
           pageImageUrl = imageResult.data!;
         } else {
-          // Log warning but continue - we can show placeholder images
-          print('Warning: Failed to generate image for page $pageNumber: ${imageResult.error?.message}');
+          // Use fallback scene image if AI generation fails
+          print('Warning: Failed to regenerate image for page $pageNumber, using fallback scene');
+          pageImageUrl = FallbackContentProvider.getFallbackSceneImage(
+            story.setting.name,
+            story.ageGroup,
+          );
         }
 
         // Create the new page

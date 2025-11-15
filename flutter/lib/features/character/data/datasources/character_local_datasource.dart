@@ -21,11 +21,12 @@ class CharacterLocalDataSource {
 
   Future<Result<CharacterModel, AppException>> getCharacterById(String id) async {
     try {
-      final charactersJson = await _localStorageService.getString(_charactersKey);
-      if (charactersJson == null) {
+      final result = await _localStorageService.read(_charactersKey);
+      if (result.isFailure) {
         return Result.failure(CharacterExceptionNotFound());
       }
 
+      final charactersJson = result.data;
       final charactersList = jsonDecode(charactersJson) as List<dynamic>;
       final characterMap = charactersList.firstWhere(
         (c) => c['id'] == id,
@@ -44,11 +45,12 @@ class CharacterLocalDataSource {
 
   Future<Result<List<CharacterModel>, AppException>> getAllCharacters() async {
     try {
-      final charactersJson = await _localStorageService.getString(_charactersKey);
-      if (charactersJson == null) {
+      final result = await _localStorageService.read(_charactersKey);
+      if (result.isFailure) {
         return Result.success([]);
       }
 
+      final charactersJson = result.data;
       final charactersList = jsonDecode(charactersJson) as List<dynamic>;
       final characters = charactersList
           .map((c) => CharacterModel.fromJson(c as Map<String, dynamic>))
@@ -63,9 +65,9 @@ class CharacterLocalDataSource {
   Future<Result<CharacterModel, AppException>> saveCharacter(CharacterEntity character) async {
     try {
       // Get existing characters
-      final charactersJson = await _localStorageService.getString(_charactersKey);
-      final List<dynamic> charactersList = charactersJson != null
-          ? jsonDecode(charactersJson) as List<dynamic>
+      final result = await _localStorageService.read(_charactersKey);
+      final List<dynamic> charactersList = result.isSuccess
+          ? jsonDecode(result.data) as List<dynamic>
           : [];
 
       // Convert entity to model
@@ -80,7 +82,7 @@ class CharacterLocalDataSource {
       }
 
       // Save updated list
-      await _localStorageService.setString(_charactersKey, jsonEncode(charactersList));
+      await _localStorageService.write(_charactersKey, jsonEncode(charactersList));
 
       return Result.success(model);
     } catch (e) {
@@ -90,22 +92,26 @@ class CharacterLocalDataSource {
 
   Future<Result<void, AppException>> deleteCharacter(String id) async {
     try {
-      final charactersJson = await _localStorageService.getString(_charactersKey);
-      if (charactersJson == null) {
-        return Result.success(null);
+      // Get existing characters
+      final result = await _localStorageService.read(_charactersKey);
+      if (result.isFailure) {
+        return Result.failure(CharacterExceptionNotFound());
       }
 
+      final charactersJson = result.data;
       final charactersList = jsonDecode(charactersJson) as List<dynamic>;
+
+      // Remove character
       charactersList.removeWhere((c) => c['id'] == id);
 
-      await _localStorageService.setString(_charactersKey, jsonEncode(charactersList));
+      await _localStorageService.write(_charactersKey, jsonEncode(charactersList));
 
       // Check if deleted character was current character
-      final currentCharacterJson = await _localStorageService.getString(_currentCharacterKey);
-      if (currentCharacterJson != null) {
-        final currentCharacter = jsonDecode(currentCharacterJson) as Map<String, dynamic>;
+      final currentResult = await _localStorageService.read(_currentCharacterKey);
+      if (currentResult.isSuccess) {
+        final currentCharacter = jsonDecode(currentResult.data) as Map<String, dynamic>;
         if (currentCharacter['id'] == id) {
-          await _localStorageService.remove(_currentCharacterKey);
+          await _localStorageService.delete(_currentCharacterKey);
         }
       }
 
@@ -118,7 +124,7 @@ class CharacterLocalDataSource {
   Future<Result<void, AppException>> setCurrentCharacter(CharacterEntity character) async {
     try {
       final model = CharacterModel.fromEntity(character);
-      await _localStorageService.setString(_currentCharacterKey, jsonEncode(model.toJson()));
+      await _localStorageService.write(_currentCharacterKey, jsonEncode(model.toJson()));
       return Result.success(null);
     } catch (e) {
       return Result.failure(CharacterExceptionSaveFailed());
@@ -127,11 +133,12 @@ class CharacterLocalDataSource {
 
   Future<Result<CharacterModel, AppException>> getCurrentCharacter() async {
     try {
-      final characterJson = await _localStorageService.getString(_currentCharacterKey);
-      if (characterJson == null) {
+      final result = await _localStorageService.read(_currentCharacterKey);
+      if (result.isFailure) {
         return Result.failure(CharacterExceptionNotFound());
       }
 
+      final characterJson = result.data;
       final characterMap = jsonDecode(characterJson) as Map<String, dynamic>;
       return Result.success(CharacterModel.fromJson(characterMap));
     } catch (e) {
