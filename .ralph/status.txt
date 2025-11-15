@@ -1,4 +1,4 @@
-TASK=Phase 10.3: Verify character consistency across all stories
+TASK=Phase 10: Test age-appropriate content filtering
 COMPLETED=true
 EXIT=false
-NEXT=Phase 10.4: Test age-appropriate content filtering
+NEXT=Validate save/share functionality
