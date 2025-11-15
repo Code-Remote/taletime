@@ -54,7 +54,7 @@
 - [x] Build mad-libs style template with clickable keywords
 - [x] Implement keyword selection bottom sheet
 - [x] Configure story structure: fixed 9 pages with events on pages 3 and 6
-- [ ] Implement age-appropriate text length and complexity
+- [x] Implement age-appropriate text length and complexity
 - [ ] Add text visibility toggle with eye icon for full image viewing
 - [ ] Create text balloon overlay system for story text
 - [ ] Integrate Firebase AI for full 9-page story generation with happy endings

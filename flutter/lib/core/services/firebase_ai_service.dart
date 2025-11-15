@@ -3,6 +3,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
 import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/core/theme/app_colors.dart';
+import 'package:taletime/core/utils/age_content_filter.dart';
+import 'package:taletime/core/utils/text_validator.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:taletime/features/user/domain/entities/user_entity.dart';
 
@@ -126,8 +128,22 @@ class FirebaseAIService {
         );
       }
 
-      // Filter and validate content for age appropriateness
-      final filteredContent = _filterContentForAge(response.text!, ageGroup);
+      // Filter content for age appropriateness
+      var filteredContent = _filterContentForAge(response.text!, ageGroup);
+
+      // Validate text meets length and complexity requirements
+      final validationResult = TextValidator.validate(filteredContent, ageGroup);
+
+      // If text is too long, truncate it intelligently
+      if (!validationResult.lengthValid && validationResult.wordCount > AgeContentFilter.getStoryConfig(ageGroup).maxTextLength) {
+        filteredContent = TextValidator.truncateToLength(filteredContent, ageGroup);
+      }
+
+      // If text is too short or has other issues, log warning but still return
+      // (In production, you might want to retry generation)
+      if (!validationResult.isValid) {
+        print('Warning: Generated content validation issues: ${validationResult.getIssuesDescription()}');
+      }
 
       return Result.success(filteredContent);
     } catch (e) {
@@ -175,8 +191,10 @@ Output format: Return exactly 5 names, one per line, with no numbering or bullet
     String? previousChoice,
   }) {
     final ageRange = _getAgeRangeDescription(ageGroup);
-    final textLength = _getTextLengthForAge(ageGroup);
-    final complexityLevel = _getComplexityForAge(ageGroup);
+    final storyConfig = AgeContentFilter.getStoryConfig(ageGroup);
+    final vocabularyGuidelines = AgeContentFilter.getVocabularyPrompt(ageGroup);
+    final encouragingKeywords = AgeContentFilter.getEncouragingKeywords(ageGroup);
+    final prohibitedKeywords = AgeContentFilter.getProhibitedKeywords(ageGroup);
 
     return '''
 Generate page $pageNumber of a children's story with these parameters:
@@ -185,20 +203,28 @@ Character: $characterName, a ${characterType.label}
 Character Traits: ${traits.join(', ')}
 Setting: $setting
 Story Premise: $storyTemplate
-Age Group: $ageRange
+Age Group: $ageRange (${storyConfig.textComplexity.name} complexity)
 ${previousChoice != null ? 'Previous choice made: $previousChoice' : ''}
 
-Requirements:
-- Write exactly $textLength sentences
-- Use $complexityLevel vocabulary and sentence structure
+Text Length Requirements:
+- Write text that is approximately ${storyConfig.maxTextLength} words in length
+- Keep paragraphs short and easy to read
+- Each sentence should be age-appropriate in length
+
+Vocabulary and Complexity:
+$vocabularyGuidelines
+
+Content Guidelines:
+- Include positive themes and words: ${encouragingKeywords.take(5).join(', ')}
+- Absolutely avoid these words: ${prohibitedKeywords.take(8).join(', ')}
 - Include the character's name naturally in the text
 - Maintain story continuity from previous pages
-- Keep the tone cheerful and age-appropriate
+- Keep the tone cheerful, positive, and age-appropriate
 - No scary, violent, or inappropriate content
-- If this is page 9 (final page), ensure a happy ending
-${pageNumber == 3 || pageNumber == 6 ? '- End with a situation that requires a choice' : '- End with anticipation for the next page'}
+- If this is page ${storyConfig.maxPages} (final page), ensure a happy ending that resolves the story positively
+${(storyConfig.eventPages.contains(pageNumber)) ? '- End with a situation that requires the character to make a choice' : '- End with anticipation for the next page'}
 
-Output only the story text for this page, with no formatting or metadata.
+Output only the story text for this page, with no formatting, numbering, or metadata.
 ''';
   }
 
@@ -214,51 +240,34 @@ Output only the story text for this page, with no formatting or metadata.
   }
 
   String _filterContentForAge(String content, AgeGroup ageGroup) {
-    // Apply age-appropriate filtering
-    // This is a simplified version - in production, you might want more sophisticated filtering
+    // Use comprehensive age-appropriate filtering from AgeContentFilter
+    final sanitized = AgeContentFilter.sanitizeContent(content, ageGroup);
 
-    // Remove any potentially inappropriate words (example list)
-    final inappropriateWords = ['scary', 'death', 'kill', 'blood', 'weapon'];
-    String filtered = content;
-
-    for (final word in inappropriateWords) {
-      filtered = filtered.replaceAll(RegExp(word, caseSensitive: false), '***');
+    // Validate that content is appropriate
+    if (!AgeContentFilter.isContentAppropriate(sanitized, ageGroup)) {
+      // If content still contains prohibited words after sanitization,
+      // we should regenerate or use a fallback
+      return _getFallbackContent(ageGroup);
     }
 
-    return filtered;
+    return sanitized;
+  }
+
+  String _getFallbackContent(AgeGroup ageGroup) {
+    // Provide safe fallback content based on age group
+    return switch (ageGroup) {
+      AgeGroup.young => 'The adventure continues with new friends and fun discoveries.',
+      AgeGroup.middle => 'An exciting new chapter begins with amazing possibilities ahead.',
+      AgeGroup.older => 'The journey takes an unexpected turn, leading to fascinating revelations.',
+    };
   }
 
   String _getAgeRangeDescription(AgeGroup ageGroup) {
-    switch (ageGroup) {
-      case AgeGroup.young:
-        return '3-5 years';
-      case AgeGroup.middle:
-        return '6-8 years';
-      case AgeGroup.older:
-        return '9-12 years';
-    }
-  }
-
-  String _getTextLengthForAge(AgeGroup ageGroup) {
-    switch (ageGroup) {
-      case AgeGroup.young:
-        return '2-3 short';
-      case AgeGroup.middle:
-        return '3-4';
-      case AgeGroup.older:
-        return '4-5';
-    }
-  }
-
-  String _getComplexityForAge(AgeGroup ageGroup) {
-    switch (ageGroup) {
-      case AgeGroup.young:
-        return 'very simple';
-      case AgeGroup.middle:
-        return 'simple to moderate';
-      case AgeGroup.older:
-        return 'moderate to complex';
-    }
+    return switch (ageGroup) {
+      AgeGroup.young => '3-5 years',
+      AgeGroup.middle => '6-8 years',
+      AgeGroup.older => '9-12 years',
+    };
   }
 
   // Future methods for image generation (to be implemented later)

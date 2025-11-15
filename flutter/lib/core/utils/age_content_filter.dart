@@ -1,4 +1,5 @@
 import 'package:taletime/core/theme/app_colors.dart';
+import 'package:taletime/features/character/domain/entities/characterEntity.dart' show CharacterType;
 
 /// Provides age-based content filtering and configuration for TaleTime
 ///
@@ -77,28 +78,23 @@ class AgeContentFilter {
   }
 
   /// Character types available for each age group
+  /// Returns the main character types from characterEntity.dart that are appropriate for each age
   static List<CharacterType> getAllowedCharacterTypes(AgeGroup ageGroup) {
     return switch (ageGroup) {
       AgeGroup.young => [
-          CharacterType.friendlyAnimal,
-          CharacterType.familyMember,
-          CharacterType.toyCharacter,
+          CharacterType.animal,
+          CharacterType.person,
         ],
       AgeGroup.middle => [
-          CharacterType.friendlyAnimal,
-          CharacterType.magicalCreature,
-          CharacterType.superhero,
-          CharacterType.explorer,
-          CharacterType.student,
+          CharacterType.animal,
+          CharacterType.mythical,
+          CharacterType.person,
         ],
       AgeGroup.older => [
-          CharacterType.magicalCreature,
-          CharacterType.superhero,
-          CharacterType.explorer,
-          CharacterType.scientist,
-          CharacterType.detective,
-          CharacterType.athlete,
-          CharacterType.inventor,
+          CharacterType.animal,
+          CharacterType.mythical,
+          CharacterType.person,
+          CharacterType.robot,
         ],
     };
   }
@@ -391,21 +387,6 @@ enum StoryTheme {
   space,
   colors,
   shapes,
-}
-
-/// Character types
-enum CharacterType {
-  friendlyAnimal,
-  familyMember,
-  toyCharacter,
-  magicalCreature,
-  superhero,
-  explorer,
-  student,
-  scientist,
-  detective,
-  athlete,
-  inventor,
 }
 
 /// Story environments/settings

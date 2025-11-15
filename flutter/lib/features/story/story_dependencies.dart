@@ -9,6 +9,7 @@ import 'package:taletime/features/story/presentation/setup_storyline/setup_story
 import 'package:taletime/features/story/services/story_creation_service.dart';
 import 'package:taletime/core/network/api_client.dart';
 import 'package:taletime/core/services/local_storage_service.dart';
+import 'package:taletime/core/services/firebase_ai_service.dart';
 
 /// Dependency injection setup for Story feature
 ///
@@ -30,10 +31,12 @@ class StoryDependencies extends PackageDependencies {
     );
 
     // Register repository with all its dependencies
+    // Note: FirebaseAIService is an async singleton, must be ready before use
     di.registerSingleton<StoryRepository>(
       StoryRepositoryImpl(
         remoteDataSource: di(),
         localDataSource: di(),
+        aiService: di(),
       ),
     );
 

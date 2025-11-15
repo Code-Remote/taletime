@@ -3,6 +3,7 @@ import 'package:taletime/features/story/data/datasources/story_remote_datasource
 import 'package:taletime/features/story/data/datasources/story_local_datasource.dart';
 import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
+import 'package:taletime/core/services/firebase_ai_service.dart';
 import 'package:taletime/features/story/domain/entities/story.dart';
 import 'package:taletime/features/story/domain/entities/story_page.dart';
 import 'package:taletime/features/story/domain/entities/story_setting.dart';
@@ -16,11 +17,14 @@ class StoryRepositoryImpl implements StoryRepository {
   StoryRepositoryImpl({
     required StoryRemoteDataSource remoteDataSource,
     required StoryLocalDataSource localDataSource,
+    required FirebaseAIService aiService,
   })  : _remoteDataSource = remoteDataSource,
-        _localDataSource = localDataSource;
+        _localDataSource = localDataSource,
+        _aiService = aiService;
 
   final StoryRemoteDataSource _remoteDataSource;
   final StoryLocalDataSource _localDataSource;
+  final FirebaseAIService _aiService;
 
   @override
   Future<Result<Story, AppException>> createStory({
@@ -129,10 +133,30 @@ class StoryRepositoryImpl implements StoryRepository {
     String? previousChoice,
   }) async {
     try {
-      // TODO: Implement with Firebase AI
-      return Result.failure(AppException(message: 'Page content generation not implemented yet'));
+      // Validate that story has required data
+      if (story.storyTemplate == null || story.storyTemplate!.isEmpty) {
+        return Result.failure(
+          AppException(message: 'Story template is required for content generation'),
+        );
+      }
+
+      // Generate story content using Firebase AI with age-appropriate settings
+      final result = await _aiService.generateStoryContent(
+        characterName: story.character.name,
+        characterType: story.character.type,
+        traits: story.character.traits,
+        setting: story.setting.name,
+        storyTemplate: story.storyTemplate!,
+        pageNumber: pageNumber,
+        ageGroup: story.ageGroup,
+        previousChoice: previousChoice,
+      );
+
+      return result;
     } catch (e) {
-      return Result.failure(AppException(message: 'Failed to generate page content: $e'));
+      return Result.failure(
+        AppException(message: 'Failed to generate page content: $e'),
+      );
     }
   }
 
