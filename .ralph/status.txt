@@ -1,4 +1,4 @@
-TASK=Phase 10: Final bug fixes and polish
+TASK=Phase 10: Prepare for release
 COMPLETED=true
-EXIT=false
-NEXT=Phase 10: Prepare for release
+EXIT=true
+NEXT=ALL_DONE

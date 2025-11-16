@@ -1,3 +1,5 @@
+
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:taletime/app/base_app.dart';
@@ -22,7 +24,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'features/onboarding/onboarding_dependencies.dart';
 import 'features/splash/splash_dependencies.dart';
 
-Future<void> main() async {
+Future<void> main()  async {
   SentryWidgetsFlutterBinding.ensureInitialized();
   // TODO: Linear - Remove native splash once app refactor is complete - https://linear.app/deal-nl/issue/DEA-1838/clean-up-deprecated-riverpod-implementation-after-dual-app
   // Native splash should be removed when the old app architecture is fully deprecated
