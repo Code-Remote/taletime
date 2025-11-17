@@ -6,7 +6,12 @@ class SplashDependencies extends PackageDependencies {
   Future<void> register(DIRegistrar di) async {
     // Register Cubit factory with onboarding dependencies
     di.registerFactory<SplashCubit>(
-      () => SplashCubit(onboardingRepository: di.get(), countryRepository: di.get(), deeplinkRepository: di()),
+      () => SplashCubit(
+        onboardingRepository: di.get(),
+        countryRepository: di.get(),
+        deeplinkRepository: di(),
+        userRepository: di.get(),
+      ),
     );
   }
 }

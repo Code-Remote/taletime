@@ -50,6 +50,7 @@ class _SplashScreen extends StatelessWidget {
 
   void _handleSplashState(BuildContext context, SplashState state) {
     return switch (state.status) {
+      SplashStatus.goSelectAge => context.go(AppRoutes.selectAgePath),
       SplashStatus.goOnboarding => context.goNamed(AppRoutes.onboarding),
       SplashStatus.goCountry => context.goNamed(
           AppRoutes.selectCountry,
@@ -57,6 +58,7 @@ class _SplashScreen extends StatelessWidget {
         ),
       SplashStatus.goHome => context.go(AppRoutes.dealsPath),
       SplashStatus.loading => null,
+      SplashStatus.goMainMenu => context.goNamed(AppRoutes.mainMenu),
     };
   }
 }

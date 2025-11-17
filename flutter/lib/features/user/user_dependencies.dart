@@ -6,6 +6,7 @@ import 'package:taletime/features/user/data/datasources/user_local_datasource.da
 import 'package:taletime/features/user/data/repositories/user_repository_impl.dart';
 import 'package:taletime/features/user/domain/repositories/user_repository.dart';
 import 'package:taletime/features/user/presentation/user_account/user_account_cubit.dart';
+import 'package:taletime/features/user/presentation/select_age/select_age_cubit.dart';
 
 /// Dependency injection configuration for the User feature
 class UserDependencies extends PackageDependencies {
@@ -39,5 +40,10 @@ class UserDependencies extends PackageDependencies {
         initialUser: initialUser,
       );
     });
+
+    // Register SelectAge screen cubit
+    di.registerFactory<SelectAgeCubit>(
+      () => SelectAgeCubit(repository: di()),
+    );
   }
 }

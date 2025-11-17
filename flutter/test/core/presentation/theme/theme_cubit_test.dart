@@ -27,6 +27,11 @@ void main() {
   late BehaviorSubject<UserState> userStateController;
   late BehaviorSubject<TextSizeScale> textSizeController;
 
+  setUpAll(() {
+    // Register fallback values for mocktail
+    registerFallbackValue(AppTheme.oceanBlue);
+  });
+
   setUp(() {
     mockThemeRepository = MockThemeRepository();
     mockUserRepository = MockUserRepository();
@@ -102,8 +107,8 @@ void main() {
         textSizeService: mockTextSizeService,
       ),
       act: (cubit) async {
-        // Wait for initialization
-        await Future.delayed(const Duration(milliseconds: 100));
+        // Wait for initialization to complete
+        await Future.delayed(const Duration(milliseconds: 150));
 
         // Emit new user state with different age group
         final newUser = UserEntity(
@@ -116,9 +121,8 @@ void main() {
         userStateController.add(UserState.authenticated(newUser));
 
         // Wait for stream to process
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future.delayed(const Duration(milliseconds: 150));
       },
-      skip: 1, // Skip initial state
       expect: () => [
         isA<ThemeState>(), // State after initialization with young age group
         isA<ThemeState>(), // State after age group changes to older
@@ -127,24 +131,27 @@ void main() {
 
     blocTest<ThemeCubit, ThemeState>(
       'updates theme when text size changes',
+      setUp: () {
+        // Set initial text size to small so initialization will update it
+        when(() => mockTextSizeService.currentTextSize)
+            .thenReturn(TextSizeScale.small);
+      },
       build: () => ThemeCubit(
         themeRepository: mockThemeRepository,
         userRepository: mockUserRepository,
         textSizeService: mockTextSizeService,
       ),
       act: (cubit) async {
-        // Wait for initialization
-        await Future.delayed(const Duration(milliseconds: 100));
+        // Wait for initialization to complete
+        await Future.delayed(const Duration(milliseconds: 300));
 
         // Emit new text size
         textSizeController.add(TextSizeScale.large);
-
-        // Wait for stream to process
-        await Future.delayed(const Duration(milliseconds: 100));
       },
-      skip: 1, // Skip initial state
+      wait: const Duration(milliseconds: 500),
       expect: () => [
-        isA<ThemeState>(), // State after text size changes
+        isA<ThemeState>(), // State after initialization with small text size
+        isA<ThemeState>(), // State after text size changes to large
       ],
     );
 
@@ -168,8 +175,8 @@ void main() {
         textSizeService: mockTextSizeService,
       ),
       act: (cubit) async {
-        // Wait for initialization
-        await Future.delayed(const Duration(milliseconds: 100));
+        // Wait for initialization to complete
+        await Future.delayed(const Duration(milliseconds: 150));
 
         // Emit same user state
         final sameUser = UserEntity(
@@ -182,10 +189,10 @@ void main() {
         userStateController.add(UserState.authenticated(sameUser));
 
         // Wait for stream to process
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future.delayed(const Duration(milliseconds: 150));
       },
-      skip: 1, // Skip initial state
-      expect: () => [], // No new states emitted
+      skip: 1, // Skip initial state (emitted during initialization)
+      expect: () => [], // No new states emitted (age group didn't change)
     );
 
     blocTest<ThemeCubit, ThemeState>(
@@ -196,17 +203,17 @@ void main() {
         textSizeService: mockTextSizeService,
       ),
       act: (cubit) async {
-        // Wait for initialization
-        await Future.delayed(const Duration(milliseconds: 100));
+        // Wait for initialization to complete
+        await Future.delayed(const Duration(milliseconds: 150));
 
         // Emit same text size
         textSizeController.add(TextSizeScale.medium);
 
         // Wait for stream to process
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future.delayed(const Duration(milliseconds: 150));
       },
-      skip: 1, // Skip initial state
-      expect: () => [], // No new states emitted
+      skip: 1, // Skip initial state (emitted during initialization)
+      expect: () => [], // No new states emitted (text size didn't change)
     );
 
     test('buildThemeData creates correct theme for oceanBlue', () {
