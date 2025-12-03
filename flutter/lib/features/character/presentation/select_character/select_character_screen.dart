@@ -220,6 +220,7 @@ class _SelectCharacterScreen extends StatelessWidget {
             onTap: () => context.read<SelectCharacterCubit>().handleCharacterTap(index),
             theme: theme,
             ageGroup: ageGroup,
+            index: index,
           );
         },
       ),
@@ -335,6 +336,7 @@ class _CharacterCard extends StatelessWidget {
     required this.onTap,
     required this.theme,
     required this.ageGroup,
+    required this.index,
   });
 
   final CharacterEntity character;
@@ -342,10 +344,23 @@ class _CharacterCard extends StatelessWidget {
   final VoidCallback onTap;
   final ThemeData theme;
   final AgeGroup ageGroup;
+  final int index;
+
+  /// Sample images mapped by index for variety
+  static const List<String> _sampleImages = [
+    'assets/sampe_characters/dragon.jpeg',
+    'assets/sampe_characters/lion.jpeg',
+    'assets/sampe_characters/pirate.jpeg',
+    'assets/sampe_characters/wizard.jpeg',
+  ];
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = theme.colorScheme;
+    final borderRadius = BorderRadius.circular(
+      AppSpacing.borderRadius(ageGroup, size: RadiusSize.large),
+    );
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -354,11 +369,9 @@ class _CharacterCard extends StatelessWidget {
           color: isSelected
               ? colorScheme.primaryContainer
               : colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large)),
+          borderRadius: borderRadius,
           border: Border.all(
-            color: isSelected
-                ? colorScheme.primary
-                : colorScheme.outline,
+            color: isSelected ? colorScheme.primary : colorScheme.outline,
             width: isSelected ? 3 : 1,
           ),
           boxShadow: [
@@ -376,77 +389,83 @@ class _CharacterCard extends StatelessWidget {
               ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Character image
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1),
-                ),
-                child: character.imageUrl != null
-                    ? Image.network(
-                        character.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            _buildPlaceholder(context),
-                      )
-                    : _buildPlaceholder(context),
-              ),
+        child: ClipRRect(
+          borderRadius: borderRadius.copyWith(
+            topLeft: Radius.circular(
+              AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1,
             ),
-            // Character info
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? colorScheme.primary
-                    : colorScheme.surface,
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1),
-                ),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    character.name,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                          color: isSelected
-                              ? colorScheme.onPrimary
-                              : colorScheme.onSurface,
-                          fontWeight: FontWeight.bold,
+            topRight: Radius.circular(
+              AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1,
+            ),
+            bottomLeft: Radius.circular(
+              AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1,
+            ),
+            bottomRight: Radius.circular(
+              AppSpacing.borderRadius(ageGroup, size: RadiusSize.large) - 1,
+            ),
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Character image
+              character.imageUrl != null
+                  ? Image.network(
+                      character.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _buildPlaceholder(),
+                    )
+                  : _buildPlaceholder(),
+              // Selection checkmark
+              if (isSelected)
+                Positioned(
+                  top: AppSpacing.sm,
+                  right: AppSpacing.sm,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
                         ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (isSelected) ...[
-                    const SizedBox(height: AppSpacing.xxs),
-                    Icon(
-                      Icons.check_circle,
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.check,
                       color: colorScheme.onPrimary,
                       size: 20,
                     ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildPlaceholder(BuildContext context) {
-    final colorScheme = theme.colorScheme;
-    return Container(
-      color: colorScheme.primaryContainer,
-      child: Center(
-        child: Text(
-          character.type.emoji,
-          style: const TextStyle(fontSize: 48),
-        ),
-      ),
+  Widget _buildPlaceholder() {
+    // Use sample images cycling through the available ones
+    final sampleImagePath = _sampleImages[index % _sampleImages.length];
+    return Image.asset(
+      sampleImagePath,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        // Fallback to emoji if image fails to load
+        return Container(
+          color: theme.colorScheme.primaryContainer,
+          child: Center(
+            child: Text(
+              character.type.emoji,
+              style: const TextStyle(fontSize: 48),
+            ),
+          ),
+        );
+      },
     );
   }
 }

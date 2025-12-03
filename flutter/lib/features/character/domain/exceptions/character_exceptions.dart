@@ -37,3 +37,9 @@ class CharacterExceptionDataLoadFailed extends CharacterException {
   CharacterExceptionDataLoadFailed()
       : super(message: 'Failed to load character data');
 }
+
+/// Exception thrown when Character image generation fails
+class CharacterExceptionImageGenerationFailed extends CharacterException {
+  CharacterExceptionImageGenerationFailed({String? message})
+      : super(message: message ?? 'Failed to generate character image');
+}

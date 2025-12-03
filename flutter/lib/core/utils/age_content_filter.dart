@@ -83,18 +83,18 @@ class AgeContentFilter {
     return switch (ageGroup) {
       AgeGroup.young => [
           CharacterType.animal,
-          CharacterType.person,
+          CharacterType.fantasy,
         ],
       AgeGroup.middle => [
           CharacterType.animal,
+          CharacterType.fantasy,
           CharacterType.mythical,
-          CharacterType.person,
         ],
       AgeGroup.older => [
           CharacterType.animal,
+          CharacterType.fantasy,
           CharacterType.mythical,
-          CharacterType.person,
-          CharacterType.robot,
+          CharacterType.medieval,
         ],
     };
   }

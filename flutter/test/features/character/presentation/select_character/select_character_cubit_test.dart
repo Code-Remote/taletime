@@ -53,8 +53,11 @@ void main() {
     mockSaveCharacter = MockSaveCharacter();
 
     // Default mock for getCurrentCharacter
-    when(() => mockRepository.getCurrentCharacter())
-        .thenAnswer((_) => BehaviorSubject<CharacterEntity?>());
+    when(() => mockRepository.getCurrentCharacter()).thenAnswer(
+      (_) async => Result.failure(
+        AppException(message: 'No current character'),
+      ),
+    );
   });
 
   group('SelectCharacterCubit', () {
@@ -350,7 +353,7 @@ void main() {
             (_) async => Result.success(testCharacter),
           );
           when(() => mockRepository.setCurrentCharacter(any())).thenAnswer(
-            (_) async {},
+            (_) async => Result.success(null),
           );
         },
         build: () => SelectCharacterCubit(
@@ -410,14 +413,12 @@ void main() {
         saveCharacter: mockSaveCharacter,
       );
 
-      // Initialize with character data
-      cubit.safeEmit(
-        const SelectCharacterState(
-          characterName: 'Fluffy',
-          characterType: CharacterType.animal,
-          traits: ['brave', 'friendly'],
-          colors: ['red', 'blue'],
-        ),
+      // Initialize with character data using the init method
+      cubit.init(
+        characterName: 'Fluffy',
+        characterType: CharacterType.animal,
+        traits: ['brave', 'friendly'],
+        colors: ['red', 'blue'],
       );
 
       // Generate prompts for different variations

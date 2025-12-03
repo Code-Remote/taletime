@@ -2,119 +2,120 @@ import 'package:flutter/material.dart';
 
 /// Color palette for TaleTime app
 /// Defines colors for different age groups and theme modes
+/// Inspired by warm, storybook aesthetic with cream backgrounds and sage/teal accents
 class AppColors {
   AppColors._();
 
-  // Base brand colors
-  static const Color primaryBrand = Color(0xFF6B5B95);
-  static const Color secondaryBrand = Color(0xFF88D8B0);
+  // Base brand colors - Tale Time storybook aesthetic
+  static const Color primaryBrand = Color(0xFF5A9A8B);  // Sage teal
+  static const Color secondaryBrand = Color(0xFFD4B896);  // Warm gold
 
-  // Age Group: 3-5 years (Bright, saturated colors)
+  // Age Group: 3-5 years (Warm, inviting colors for youngest readers)
   static const AgeGroupColors youngChild = AgeGroupColors(
-    primary: Color(0xFFFF6B6B),        // Bright coral red
-    primaryVariant: Color(0xFFFF9F9F),  // Light coral
-    secondary: Color(0xFF4ECDC4),       // Bright turquoise
-    secondaryVariant: Color(0xFF95E1D3), // Light turquoise
-    tertiary: Color(0xFFFFE66D),        // Bright yellow
-    background: Color(0xFFFFF5F5),      // Very light pink
-    surface: Color(0xFFFFFFFF),         // White
-    error: Color(0xFFFF6B6B),           // Same as primary for consistency
+    primary: Color(0xFF5A9A8B),         // Sage teal (main button color)
+    primaryVariant: Color(0xFF7AB5A7),  // Lighter sage
+    secondary: Color(0xFFD4A574),       // Warm gold/tan
+    secondaryVariant: Color(0xFFE8C896), // Light gold
+    tertiary: Color(0xFFE8C872),        // Golden yellow for highlights
+    background: Color(0xFFF5F0E6),      // Warm cream background
+    surface: Color(0xFFFFFFFF),         // White for cards
+    error: Color(0xFFD65B5B),           // Soft coral red
     onPrimary: Colors.white,
-    onSecondary: Colors.white,
-    onBackground: Color(0xFF2D3436),     // Dark gray for text
-    onSurface: Color(0xFF2D3436),
+    onSecondary: Color(0xFF3D3D3D),     // Dark text on gold
+    onBackground: Color(0xFF3D3D3D),    // Dark brownish-gray text
+    onSurface: Color(0xFF3D3D3D),
     onError: Colors.white,
-    success: Color(0xFF6BCF7F),         // Bright green
-    warning: Color(0xFFFFA502),         // Bright orange
-    info: Color(0xFF74B9FF),            // Bright blue
-    cardBackground: Color(0xFFFFF9E6),  // Light yellow
-    divider: Color(0xFFE0E0E0),
-    shadow: Color(0x1A000000),
+    success: Color(0xFF6B9B6B),         // Muted forest green
+    warning: Color(0xFFE8A54C),         // Warm orange
+    info: Color(0xFF6B8B9B),            // Muted teal-blue
+    cardBackground: Color(0xFFFAF7F2),  // Very light cream
+    divider: Color(0xFFE0D8CC),         // Warm gray divider
+    shadow: Color(0x1A3D3D3D),
   );
 
-  // Age Group: 6-8 years (Vibrant but balanced)
+  // Age Group: 6-8 years (Slightly richer tones)
   static const AgeGroupColors middleChild = AgeGroupColors(
-    primary: Color(0xFF6C5CE7),         // Vibrant purple
-    primaryVariant: Color(0xFFA29BFE),  // Light purple
-    secondary: Color(0xFF00CEC9),       // Teal
-    secondaryVariant: Color(0xFF81ECEC), // Light teal
-    tertiary: Color(0xFFFDCB6E),        // Golden yellow
-    background: Color(0xFFF5F3FF),      // Very light purple
+    primary: Color(0xFF4A8A7B),         // Deeper sage teal
+    primaryVariant: Color(0xFF6BA597),  // Medium sage
+    secondary: Color(0xFFC49A64),       // Richer gold
+    secondaryVariant: Color(0xFFD9B886), // Medium gold
+    tertiary: Color(0xFFD4B054),        // Rich golden yellow
+    background: Color(0xFFF3EDE3),      // Slightly warmer cream
     surface: Color(0xFFFFFFFF),         // White
-    error: Color(0xFFEE5A6F),           // Soft red
+    error: Color(0xFFCC5252),           // Muted red
     onPrimary: Colors.white,
-    onSecondary: Colors.white,
-    onBackground: Color(0xFF2D3436),
-    onSurface: Color(0xFF2D3436),
+    onSecondary: Color(0xFF3A3A3A),
+    onBackground: Color(0xFF3A3A3A),
+    onSurface: Color(0xFF3A3A3A),
     onError: Colors.white,
-    success: Color(0xFF00B894),         // Emerald green
-    warning: Color(0xFFF39C12),         // Orange
-    info: Color(0xFF3498DB),            // Sky blue
-    cardBackground: Color(0xFFF0F3FF),  // Light purple-white
-    divider: Color(0xFFDFE6E9),
-    shadow: Color(0x1A5F3E5F),
+    success: Color(0xFF5A8A5A),         // Forest green
+    warning: Color(0xFFD49545),         // Rich orange
+    info: Color(0xFF5A7B8A),            // Slate teal
+    cardBackground: Color(0xFFF8F4EE),  // Light cream
+    divider: Color(0xFFD8D0C4),         // Warm divider
+    shadow: Color(0x1A3A3A3A),
   );
 
-  // Age Group: 9-12 years (Sophisticated colors)
+  // Age Group: 9-12 years (Most sophisticated, deeper tones)
   static const AgeGroupColors olderChild = AgeGroupColors(
-    primary: Color(0xFF5F3E5F),         // Deep purple
-    primaryVariant: Color(0xFF8B6B8B),  // Medium purple
-    secondary: Color(0xFF2E7D82),       // Deep teal
-    secondaryVariant: Color(0xFF4A9CA0), // Medium teal
-    tertiary: Color(0xFFD4A574),        // Muted gold
-    background: Color(0xFFF9F9FB),      // Off-white
-    surface: Color(0xFFFFFFFF),         // White
-    error: Color(0xFFD63031),           // Mature red
+    primary: Color(0xFF3A7A6B),         // Deep sage teal
+    primaryVariant: Color(0xFF5A9585),  // Medium-dark sage
+    secondary: Color(0xFFB48A54),       // Deep warm gold
+    secondaryVariant: Color(0xFFCCA876), // Medium gold
+    tertiary: Color(0xFFC4A044),        // Deep golden
+    background: Color(0xFFF0EAE0),      // Warm parchment
+    surface: Color(0xFFFFFEFC),         // Off-white
+    error: Color(0xFFB84848),           // Deep red
     onPrimary: Colors.white,
-    onSecondary: Colors.white,
-    onBackground: Color(0xFF2D3436),
-    onSurface: Color(0xFF2D3436),
+    onSecondary: Color(0xFF363636),
+    onBackground: Color(0xFF363636),    // Charcoal text
+    onSurface: Color(0xFF363636),
     onError: Colors.white,
-    success: Color(0xFF27AE60),         // Forest green
-    warning: Color(0xFFE67E22),         // Burnt orange
-    info: Color(0xFF2980B9),            // Royal blue
-    cardBackground: Color(0xFFF5F5F7),  // Light gray
-    divider: Color(0xFFB2BEC3),
-    shadow: Color(0x1A2D3436),
+    success: Color(0xFF4A7A4A),         // Deep forest green
+    warning: Color(0xFFC48535),         // Burnt orange
+    info: Color(0xFF4A6B7A),            // Deep slate
+    cardBackground: Color(0xFFF5F2EC),  // Parchment tint
+    divider: Color(0xFFCCC4B8),         // Warm gray
+    shadow: Color(0x1A363636),
   );
 
-  // Dark mode colors (works for all age groups)
+  // Dark mode colors (warm dark theme matching Tale Time aesthetic)
   static const AgeGroupColors darkMode = AgeGroupColors(
-    primary: Color(0xFF9B88D8),         // Lighter purple
-    primaryVariant: Color(0xFFBBA7E8),
-    secondary: Color(0xFF66D9D5),       // Lighter teal
-    secondaryVariant: Color(0xFF8AE5E1),
-    tertiary: Color(0xFFE5C28A),        // Lighter gold
-    background: Color(0xFF1E1E2E),      // Dark background
-    surface: Color(0xFF2D2D44),         // Dark surface
-    error: Color(0xFFFF6B6B),
-    onPrimary: Color(0xFF1E1E2E),
-    onSecondary: Color(0xFF1E1E2E),
-    onBackground: Color(0xFFF5F5F5),
-    onSurface: Color(0xFFF5F5F5),
+    primary: Color(0xFF7ABAA8),         // Lighter sage teal
+    primaryVariant: Color(0xFF9ACCBC),  // Very light sage
+    secondary: Color(0xFFE4C68A),       // Light warm gold
+    secondaryVariant: Color(0xFFF0D8A8), // Very light gold
+    tertiary: Color(0xFFF0D878),        // Light golden
+    background: Color(0xFF2A2824),      // Warm dark brown
+    surface: Color(0xFF3A3632),         // Warm dark surface
+    error: Color(0xFFE87878),           // Soft red
+    onPrimary: Color(0xFF2A2824),
+    onSecondary: Color(0xFF2A2824),
+    onBackground: Color(0xFFF5F2EC),    // Warm off-white text
+    onSurface: Color(0xFFF5F2EC),
     onError: Colors.white,
-    success: Color(0xFF6BCF7F),
-    warning: Color(0xFFFFA502),
-    info: Color(0xFF74B9FF),
-    cardBackground: Color(0xFF35355A),
-    divider: Color(0xFF4A4A6A),
+    success: Color(0xFF8ABA8A),         // Soft green
+    warning: Color(0xFFE8B868),         // Warm gold
+    info: Color(0xFF8AABBA),            // Soft teal
+    cardBackground: Color(0xFF454038),  // Warm dark card
+    divider: Color(0xFF5A5448),         // Warm dark divider
     shadow: Color(0x4D000000),
   );
 
-  // Gradient definitions for each age group
+  // Gradient definitions for each age group (Tale Time storybook gradients)
   static const List<Color> youngChildGradient = [
-    Color(0xFFFF6B6B),
-    Color(0xFF4ECDC4),
+    Color(0xFF5A9A8B),  // Sage teal
+    Color(0xFFD4A574),  // Warm gold
   ];
 
   static const List<Color> middleChildGradient = [
-    Color(0xFF6C5CE7),
-    Color(0xFF00CEC9),
+    Color(0xFF4A8A7B),  // Deeper sage
+    Color(0xFFC49A64),  // Richer gold
   ];
 
   static const List<Color> olderChildGradient = [
-    Color(0xFF5F3E5F),
-    Color(0xFF2E7D82),
+    Color(0xFF3A7A6B),  // Deep sage
+    Color(0xFFB48A54),  // Deep gold
   ];
 
   // Character type colors (consistent across all ages)
@@ -167,26 +168,7 @@ class AppColors {
 }
 
 /// Age group specific color scheme
-class AgeGroupColors {
-  final Color primary;
-  final Color primaryVariant;
-  final Color secondary;
-  final Color secondaryVariant;
-  final Color tertiary;
-  final Color background;
-  final Color surface;
-  final Color error;
-  final Color onPrimary;
-  final Color onSecondary;
-  final Color onBackground;
-  final Color onSurface;
-  final Color onError;
-  final Color success;
-  final Color warning;
-  final Color info;
-  final Color cardBackground;
-  final Color divider;
-  final Color shadow;
+class AgeGroupColors extends ThemeExtension<AgeGroupColors> {
 
   const AgeGroupColors({
     required this.primary,
@@ -209,30 +191,135 @@ class AgeGroupColors {
     required this.divider,
     required this.shadow,
   });
+  final Color primary;
+  final Color primaryVariant;
+  final Color secondary;
+  final Color secondaryVariant;
+  final Color tertiary;
+  final Color background;
+  final Color surface;
+  final Color error;
+  final Color onPrimary;
+  final Color onSecondary;
+  final Color onBackground;
+  final Color onSurface;
+  final Color onError;
+  final Color success;
+  final Color warning;
+  final Color info;
+  final Color cardBackground;
+  final Color divider;
+  final Color shadow;
 
   // Convenience getters for Material Design 3 compatibility
   Color get onSurfaceVariant => onSurface;
   Color get outline => divider;
   Color get accent => secondary;
 
+  @override
+  ThemeExtension<AgeGroupColors> copyWith({
+    Color? primary,
+    Color? primaryVariant,
+    Color? secondary,
+    Color? secondaryVariant,
+    Color? tertiary,
+    Color? background,
+    Color? surface,
+    Color? error,
+    Color? onPrimary,
+    Color? onSecondary,
+    Color? onBackground,
+    Color? onSurface,
+    Color? onError,
+    Color? success,
+    Color? warning,
+    Color? info,
+    Color? cardBackground,
+    Color? divider,
+    Color? shadow,
+  }) {
+    return AgeGroupColors(
+      primary: primary ?? this.primary,
+      primaryVariant: primaryVariant ?? this.primaryVariant,
+      secondary: secondary ?? this.secondary,
+      secondaryVariant: secondaryVariant ?? this.secondaryVariant,
+      tertiary: tertiary ?? this.tertiary,
+      background: background ?? this.background,
+      surface: surface ?? this.surface,
+      error: error ?? this.error,
+      onPrimary: onPrimary ?? this.onPrimary,
+      onSecondary: onSecondary ?? this.onSecondary,
+      onBackground: onBackground ?? this.onBackground,
+      onSurface: onSurface ?? this.onSurface,
+      onError: onError ?? this.onError,
+      success: success ?? this.success,
+      warning: warning ?? this.warning,
+      info: info ?? this.info,
+      cardBackground: cardBackground ?? this.cardBackground,
+      divider: divider ?? this.divider,
+      shadow: shadow ?? this.shadow,
+    );
+  }
+
+  @override
+  ThemeExtension<AgeGroupColors> lerp(ThemeExtension<AgeGroupColors>? other, double t) {
+    if (other is! AgeGroupColors) {
+      return this;
+    }
+    return AgeGroupColors(
+      primary: Color.lerp(primary, other.primary, t)!,
+      primaryVariant: Color.lerp(primaryVariant, other.primaryVariant, t)!,
+      secondary: Color.lerp(secondary, other.secondary, t)!,
+      secondaryVariant: Color.lerp(secondaryVariant, other.secondaryVariant, t)!,
+      tertiary: Color.lerp(tertiary, other.tertiary, t)!,
+      background: Color.lerp(background, other.background, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      error: Color.lerp(error, other.error, t)!,
+      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
+      onSecondary: Color.lerp(onSecondary, other.onSecondary, t)!,
+      onBackground: Color.lerp(onBackground, other.onBackground, t)!,
+      onSurface: Color.lerp(onSurface, other.onSurface, t)!,
+      onError: Color.lerp(onError, other.onError, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      info: Color.lerp(info, other.info, t)!,
+      cardBackground: Color.lerp(cardBackground, other.cardBackground, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
+      shadow: Color.lerp(shadow, other.shadow, t)!,
+    );
+  }
+
   ColorScheme toColorScheme({Brightness brightness = Brightness.light}) {
     return ColorScheme(
       brightness: brightness,
       primary: primary,
       onPrimary: onPrimary,
+      primaryContainer: primaryVariant,
+      onPrimaryContainer: onPrimary,
       secondary: secondary,
       onSecondary: onSecondary,
+      secondaryContainer: secondaryVariant,
+      onSecondaryContainer: onSecondary,
       tertiary: tertiary,
+      onTertiary: onBackground,
+      tertiaryContainer: tertiary.withOpacity(0.3),
+      onTertiaryContainer: onBackground,
       error: error,
       onError: onError,
-      background: background,
-      onBackground: onBackground,
+      errorContainer: error.withOpacity(0.2),
+      onErrorContainer: error,
       surface: surface,
       onSurface: onSurface,
-      surfaceVariant: cardBackground,
+      surfaceContainerHighest: cardBackground,
+      surfaceContainerHigh: cardBackground,
+      surfaceContainer: surface,
+      surfaceContainerLow: background,
+      surfaceContainerLowest: background,
       onSurfaceVariant: onSurface,
       outline: divider,
+      outlineVariant: divider.withOpacity(0.5),
       shadow: shadow,
+      scrim: shadow,
       inverseSurface: onSurface,
       onInverseSurface: surface,
       inversePrimary: primaryVariant,

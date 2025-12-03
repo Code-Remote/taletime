@@ -18,15 +18,30 @@ class FirebaseAIService {
   FirebaseAIService();
 
   late final FirebaseAI _firebaseAI;
+  late final FirebaseAI _googleAI;
   late final GenerativeModel _textModel;
+  late final GenerativeModel _geminiImageModel;
   late final ImagenModel _imagenModel;
   static const String _imagenModelName = 'imagen-3.0-capability-001'; // Imagen model for consistency
+  // Try different model names - gemini-2.0-flash-exp supports image generation
+  static const String _geminiImageModelName = 'gemini-2.5-flash-image';
   static const String _vertexLocation = 'us-central1'; // Vertex AI location
 
   // Initialize the service and models
   Future<void> initialize() async {
     // Get FirebaseAI instance with Vertex AI location
     _firebaseAI = FirebaseAI.vertexAI(location: _vertexLocation);
+
+    // Get FirebaseAI instance with Google AI (Gemini Developer API)
+    _googleAI = FirebaseAI.googleAI();
+
+    // Initialize Gemini image generation model (gemini-3-pro-image-preview)
+    _geminiImageModel = _googleAI.generativeModel(
+      model: _geminiImageModelName,
+      generationConfig: GenerationConfig(
+        responseModalities: [ResponseModalities.text, ResponseModalities.image],
+      ),
+    );
 
     // Initialize text generation model
     _textModel = _firebaseAI.generativeModel(
@@ -414,6 +429,139 @@ Output only the story text for this page, with no formatting, numbering, or meta
     }
   }
 
+  /// Generate an image using Gemini 3 Pro Image Preview model
+  /// This model can generate images directly from text prompts
+  /// Returns base64 encoded image data
+  Future<Result<String, AppException>> generateImageWithGemini({
+    required String prompt,
+  }) async {
+    try {
+      final base64Image = await AIRetryStrategy.executeWithRetry(() async {
+        final content = [Content.text(prompt)];
+        final response = await _geminiImageModel.generateContent(content);
+
+        // Check if the response contains image data
+        if (response.inlineDataParts.isNotEmpty) {
+          final imageBytes = response.inlineDataParts.first.bytes;
+          return _bytesToBase64(imageBytes);
+        }
+
+        // If no images were generated, throw an error
+        throw AppException(
+          message: response.text ?? 'No images were generated',
+        );
+      });
+
+      return Result.success(base64Image);
+    } catch (e) {
+      return Result.failure(
+        AppException(
+          message: 'Gemini image generation failed: ${e.toString()}',
+        ),
+      );
+    }
+  }
+
+  /// Generate a character image using Gemini 3 Pro Image Preview model
+  /// Returns base64 encoded image data
+  Future<Result<String, AppException>> generateCharacterImageWithGemini({
+    required String characterName,
+    required CharacterType characterType,
+    required List<String> traits,
+    required List<String> colors,
+    required AgeGroup ageGroup,
+  }) async {
+    try {
+      final base64Image = await AIRetryStrategy.executeWithRetry(() async {
+        final prompt = _buildCharacterImagePrompt(
+          characterName: characterName,
+          characterType: characterType,
+          traits: traits,
+          colors: colors,
+          ageGroup: ageGroup,
+          isReference: true,
+        );
+
+        final content = [Content.text(prompt)];
+        final response = await _geminiImageModel.generateContent(content);
+
+        if (response.inlineDataParts.isNotEmpty) {
+          final imageBytes = response.inlineDataParts.first.bytes;
+          return _bytesToBase64(imageBytes);
+        }
+
+        throw AppException(
+          message: response.text ?? 'No character image was generated',
+        );
+      });
+
+      return Result.success(base64Image);
+    } catch (e) {
+      return Result.failure(
+        AppException(
+          message: 'Gemini character image generation failed: ${e.toString()}',
+        ),
+      );
+    }
+  }
+
+  /// Generate a story scene image using Gemini 3 Pro Image Preview model
+  /// Can optionally include a reference image for character consistency
+  Future<Result<String, AppException>> generateStorySceneImageWithGemini({
+    required String characterName,
+    required String sceneDescription,
+    required String setting,
+    required AgeGroup ageGroup,
+    String? characterReferenceBase64,
+  }) async {
+    try {
+      final base64Image = await AIRetryStrategy.executeWithRetry(() async {
+        final prompt = _buildSceneImagePrompt(
+          characterName: characterName,
+          sceneDescription: sceneDescription,
+          setting: setting,
+          ageGroup: ageGroup,
+        );
+
+        List<Content> content;
+
+        // If we have a character reference image, include it for consistency
+        if (characterReferenceBase64 != null) {
+          final referenceBytes = _base64ToBytes(characterReferenceBase64);
+          content = [
+            Content.multi([
+              InlineDataPart('image/jpeg', referenceBytes),
+              TextPart(
+                'Use the character from this reference image. $prompt',
+              ),
+            ]),
+          ];
+        } else {
+          content = [Content.text(prompt)];
+        }
+
+        final response = await _geminiImageModel.generateContent(content);
+
+        if (response.inlineDataParts.isNotEmpty) {
+          final imageBytes = response.inlineDataParts.first.bytes;
+          return _bytesToBase64(imageBytes);
+        }
+
+        throw AppException(
+          message: response.text ?? 'No scene image was generated',
+        );
+      });
+
+      return Result.success(base64Image);
+    } catch (e) {
+      return Result.failure(
+        AppException(
+          message: 'Gemini scene image generation failed: ${e.toString()}',
+        ),
+      );
+    }
+  }
+
   /// Generate a story event with choices for decision points
   Future<Result<StoryEventData, AppException>> generateStoryEvent({
     required String characterName,
@@ -574,6 +722,7 @@ Character Details:
 - Preferred Colors: $colorList
 
 Style Requirements:
+- ART STYLE: Clash of Clans style - 3D rendered look with bold outlines, exaggerated proportions, chunky/stylized features, vibrant saturated colors, and a playful cartoonish aesthetic
 $styleGuide
 - Cartoon/illustration style suitable for children aged $ageRange
 - Bright, cheerful colors with emphasis on: $colorList
@@ -674,9 +823,9 @@ The character $characterName[1] must look identical to the reference image while
   ImagenSubjectReferenceType _getSubjectType(CharacterType type) {
     return switch (type) {
       CharacterType.animal => ImagenSubjectReferenceType.animal,
-      CharacterType.person => ImagenSubjectReferenceType.person,
-      CharacterType.mythical => ImagenSubjectReferenceType.animal, // Closest match
-      CharacterType.robot => ImagenSubjectReferenceType.product, // Closest match for objects
+      CharacterType.fantasy => ImagenSubjectReferenceType.animal, // Dragons as creatures
+      CharacterType.mythical => ImagenSubjectReferenceType.person, // Wizards as people
+      CharacterType.medieval => ImagenSubjectReferenceType.person, // Pirates as people
     };
   }
 }

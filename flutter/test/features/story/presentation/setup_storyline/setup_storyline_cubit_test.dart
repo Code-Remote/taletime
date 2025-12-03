@@ -19,22 +19,40 @@ void main() {
   final testTemplates = [
     const StoryTemplate(
       id: 'template1',
-      name: 'Adventure Quest',
-      templateText: 'A [hero] who discovers a [object]',
-      keywords: {
-        'hero': ['knight', 'wizard', 'explorer'],
-        'object': ['treasure', 'map', 'potion'],
-      },
+      template: 'A [hero] who discovers a [object]',
+      keywords: [
+        TemplateKeyword(
+          key: 'hero',
+          display: 'hero type',
+          options: ['knight', 'wizard', 'explorer'],
+          minAge: 0,
+        ),
+        TemplateKeyword(
+          key: 'object',
+          display: 'magical item',
+          options: ['treasure', 'map', 'potion'],
+          minAge: 0,
+        ),
+      ],
       minAge: 0,
     ),
     const StoryTemplate(
       id: 'template2',
-      name: 'Mystery Tale',
-      templateText: 'A [character] solving a [mystery]',
-      keywords: {
-        'character': ['detective', 'student', 'scientist'],
-        'mystery': ['puzzle', 'riddle', 'secret'],
-      },
+      template: 'A [character] solving a [mystery]',
+      keywords: [
+        TemplateKeyword(
+          key: 'character',
+          display: 'main character',
+          options: ['detective', 'student', 'scientist'],
+          minAge: 0,
+        ),
+        TemplateKeyword(
+          key: 'mystery',
+          display: 'mystery type',
+          options: ['puzzle', 'riddle', 'secret'],
+          minAge: 0,
+        ),
+      ],
       minAge: 6,
     ),
   ];

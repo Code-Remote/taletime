@@ -150,46 +150,39 @@ class CharacterRepositoryImpl implements CharacterRepository {
     required bool isReference,
   }) async {
     try {
-      // Get user age for age-appropriate content
-      final userResult = await _userRepository.getCurrentUser();
-      if (userResult.isFailure) {
-        // Use fallback image if we can't get user age
-        final fallbackImage = FallbackContentProvider.getFallbackCharacterImage(
-          character.type,
-          character.colorPreferences,
-        );
-        return Result.success(fallbackImage);
+      // Try to get user age for age-appropriate content, default to middle if unavailable
+      AgeGroup ageGroup = AgeGroup.middle;
+      try {
+        final userResult = await _userRepository.getCurrentUser();
+        if (userResult.isSuccess && userResult.data?.ageGroup != null) {
+          ageGroup = userResult.data!.ageGroup!;
+        }
+      } catch (_) {
+        // Use default age group if user fetch fails
       }
 
-      final ageGroup = userResult.data!.ageGroup ?? AgeGroup.middle;
-
-      // Try to generate image with Firebase AI
-      final result = await _firebaseAIService.generateCharacterImage(
+      // Try to generate image with Gemini
+      final result = await _firebaseAIService.generateCharacterImageWithGemini(
         characterName: character.name,
         characterType: character.type,
         traits: character.traits,
         colors: character.colorPreferences,
         ageGroup: ageGroup,
-        isReference: isReference,
       );
 
       if (result.isSuccess) {
         return Result.success(result.data!);
       } else {
-        // Fall back to SVG-based image if AI generation fails
-        final fallbackImage = FallbackContentProvider.getFallbackCharacterImage(
-          character.type,
-          character.colorPreferences,
+        // Return failure - don't use fallback image
+        return Result.failure(
+          result.exception ?? CharacterExceptionImageGenerationFailed(),
         );
-        return Result.success(fallbackImage);
       }
     } catch (e) {
-      // Fall back to SVG-based image on any error
-      final fallbackImage = FallbackContentProvider.getFallbackCharacterImage(
-        character.type,
-        character.colorPreferences,
+      // Return failure on any error
+      return Result.failure(
+        CharacterExceptionImageGenerationFailed(message: e.toString()),
       );
-      return Result.success(fallbackImage);
     }
   }
 
@@ -229,12 +222,12 @@ class CharacterRepositoryImpl implements CharacterRepository {
     switch (type) {
       case CharacterType.animal:
         return ['Brave', 'Friendly', 'Playful', 'Clever', 'Fast', 'Strong', 'Kind', 'Curious', 'Loyal'];
+      case CharacterType.fantasy:
+        return ['Magical', 'Powerful', 'Fire-breathing', 'Flying', 'Ancient', 'Fierce', 'Majestic', 'Legendary', 'Mystical'];
       case CharacterType.mythical:
-        return ['Magical', 'Mysterious', 'Powerful', 'Wise', 'Ancient', 'Glowing', 'Flying', 'Sparkly', 'Enchanted'];
-      case CharacterType.person:
-        return ['Adventurous', 'Smart', 'Courageous', 'Creative', 'Athletic', 'Musical', 'Funny', 'Helpful', 'Leader'];
-      case CharacterType.robot:
-        return ['Helpful', 'Fast', 'Shiny', 'Smart', 'Strong', 'Precise', 'Friendly', 'Futuristic', 'Efficient'];
+        return ['Wise', 'Mysterious', 'Magical', 'Powerful', 'Enchanting', 'Ancient', 'Spell-casting', 'Clever', 'Mystical'];
+      case CharacterType.medieval:
+        return ['Adventurous', 'Brave', 'Cunning', 'Daring', 'Swashbuckling', 'Treasure-hunting', 'Bold', 'Fearless', 'Clever'];
     }
   }
 }

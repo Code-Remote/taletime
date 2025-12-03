@@ -32,19 +32,19 @@ class FallbackContentProvider {
           'Rainbow',
           'Crystal',
         ],
-      CharacterType.person => [
-          'Captain Adventure',
-          'Princess Star',
-          'Knight Valor',
-          'Explorer Sam',
-          'Hero Alex',
+      CharacterType.fantasy => [
+          'Drago',
+          'Ember',
+          'Blaze',
+          'Scalewing',
+          'Firestorm',
         ],
-      CharacterType.robot => [
-          'Robo-Max',
-          'Techie',
-          'Circuit',
-          'Bolt',
-          'Gizmo',
+      CharacterType.medieval => [
+          'Captain Blackbeard',
+          'Pirate Pete',
+          'Swashbuckler Sam',
+          'Treasure Hunter',
+          'Sea Wolf',
         ],
     };
   }
@@ -143,9 +143,9 @@ class FallbackContentProvider {
 
     final svg = switch (type) {
       CharacterType.animal => _createAnimalSvg(primaryColor, secondaryColor),
+      CharacterType.fantasy => _createMythicalSvg(primaryColor, secondaryColor), // Dragons use mythical SVG
       CharacterType.mythical => _createMythicalSvg(primaryColor, secondaryColor),
-      CharacterType.person => _createPersonSvg(primaryColor, secondaryColor),
-      CharacterType.robot => _createRobotSvg(primaryColor, secondaryColor),
+      CharacterType.medieval => _createPersonSvg(primaryColor, secondaryColor), // Pirates use person SVG
     };
 
     // Convert SVG to base64 data URI

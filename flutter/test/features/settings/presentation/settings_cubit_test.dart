@@ -3,12 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
-import 'package:taletime/core/result/result.dart';
+import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/core/services/local_storage_service.dart';
 import 'package:taletime/core/services/text_size_service.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/core/theme/text_size_settings.dart';
 import 'package:taletime/features/authentication/domain/repositories/authentication_repository.dart';
+import 'package:taletime/features/country/domain/entities/country.dart';
 import 'package:taletime/features/country/domain/repositories/country_repository.dart';
 import 'package:taletime/features/settings/presentation/settings_cubit.dart';
 import 'package:taletime/features/user/domain/entities/user_entity.dart';
@@ -57,9 +58,19 @@ void main() {
     when(() => mockUserRepository.userStateStream).thenAnswer((_) => userStateController);
     when(() => mockTextSizeService.currentTextSize).thenReturn(TextSizeScale.medium);
     when(() => mockTextSizeService.textSizeStream).thenAnswer((_) => textSizeController);
+    when(() => mockCountryRepository.getCurrentCountry()).thenAnswer(
+      (_) async => Result.success(
+        const Country(
+          code: 'US',
+          name: 'United States',
+          flagUrl: 'https://example.com/flag.png',
+          channelId: 1,
+        ),
+      ),
+    );
   });
 
-  tearDown() {
+  tearDown(() {
     userStateController.close();
     textSizeController.close();
   });
@@ -168,15 +179,14 @@ void main() {
           countryRepository: mockCountryRepository,
           userRepository: mockUserRepository,
           textSizeService: mockTextSizeService,
-          initialUserState: UserState(
-            user: UserEntity(
+          initialUserState: UserState.authenticated(
+            UserEntity(
               id: 'user-1',
               name: 'Test User',
               ageGroup: AgeGroup.middle,
               createdAt: DateTime.now(),
               totalStoriesCreated: 5,
             ),
-            isLoading: false,
           ),
         ),
         act: (cubit) => cubit.handleConfirmAgeChange(AgeGroup.young),
@@ -198,12 +208,12 @@ void main() {
           final newUser = const UserEntity(
             id: 'local_user',
             name: 'Player',
-            ageGroup: AgeGroup.old,
+            ageGroup: AgeGroup.older,
             isFirstLaunch: false,
           );
 
           when(() => mockUserRepository.currentUserState).thenReturn(
-            const UserState(user: null, isLoading: false),
+            const UserState.guest(),
           );
           when(() => mockUserRepository.saveUser(any()))
               .thenAnswer((_) async => Result.success(newUser));
@@ -218,15 +228,15 @@ void main() {
           textSizeService: mockTextSizeService,
           initialUserState: const UserState.guest(),
         ),
-        act: (cubit) => cubit.handleConfirmAgeChange(AgeGroup.old),
+        act: (cubit) => cubit.handleConfirmAgeChange(AgeGroup.older),
         skip: 1, // Skip initial state from _loadInitialData
         expect: () => [
           isA<SettingsState>()
-              .having((s) => s.ageGroup, 'ageGroup', AgeGroup.old),
+              .having((s) => s.ageGroup, 'ageGroup', AgeGroup.older),
         ],
         verify: (_) {
           verify(() => mockUserRepository.saveUser(any())).called(1);
-          verify(() => mockUserRepository.updateThemeForAgeGroup(AgeGroup.old))
+          verify(() => mockUserRepository.updateThemeForAgeGroup(AgeGroup.older))
               .called(1);
         },
       );
@@ -256,15 +266,14 @@ void main() {
           countryRepository: mockCountryRepository,
           userRepository: mockUserRepository,
           textSizeService: mockTextSizeService,
-          initialUserState: UserState(
-            user: UserEntity(
+          initialUserState: UserState.authenticated(
+            UserEntity(
               id: 'user-1',
               name: 'Test User',
               ageGroup: AgeGroup.middle,
               createdAt: DateTime.now(),
               totalStoriesCreated: 5,
             ),
-            isLoading: false,
           ),
         ),
         act: (cubit) => cubit.handleConfirmAgeChange(AgeGroup.young),
@@ -340,7 +349,7 @@ void main() {
         countryRepository: mockCountryRepository,
         userRepository: mockUserRepository,
         textSizeService: mockTextSizeService,
-        initialUserState: const UserState(user: null, isLoading: false),
+        initialUserState: const UserState.guest(),
       );
 
       await cubit.close();

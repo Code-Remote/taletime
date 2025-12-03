@@ -22,10 +22,12 @@ class NavigateToSelectCharacter extends SetupCharacterEvent {
     required this.characterType,
     required this.traits,
     required this.colors,
+    this.heroImage,
   });
 
   final String characterName;
   final CharacterType characterType;
   final List<String> traits;
   final List<String> colors;
+  final String? heroImage;
 }

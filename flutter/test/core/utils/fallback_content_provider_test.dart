@@ -22,20 +22,20 @@ void main() {
         expect(names, contains('Stardust'));
       });
 
-      test('returns 5 names for person type', () {
-        final names = FallbackContentProvider.getCharacterNames(CharacterType.person);
+      test('returns 5 names for fantasy type', () {
+        final names = FallbackContentProvider.getCharacterNames(CharacterType.fantasy);
 
         expect(names.length, 5);
-        expect(names, contains('Captain Adventure'));
-        expect(names, contains('Hero Alex'));
+        expect(names, contains('Drago'));
+        expect(names, contains('Ember'));
       });
 
-      test('returns 5 names for robot type', () {
-        final names = FallbackContentProvider.getCharacterNames(CharacterType.robot);
+      test('returns 5 names for medieval type', () {
+        final names = FallbackContentProvider.getCharacterNames(CharacterType.medieval);
 
         expect(names.length, 5);
-        expect(names, contains('Robo-Max'));
-        expect(names, contains('Circuit'));
+        expect(names, contains('Captain Blackbeard'));
+        expect(names, contains('Pirate Pete'));
       });
     });
 
@@ -166,9 +166,9 @@ void main() {
         expect(image.length, greaterThan(100));
       });
 
-      test('returns base64 SVG data URI for person type', () {
+      test('returns base64 SVG data URI for fantasy type', () {
         final image = FallbackContentProvider.getFallbackCharacterImage(
-          CharacterType.person,
+          CharacterType.fantasy,
           ['Red', 'Blue'],
         );
 
@@ -176,9 +176,9 @@ void main() {
         expect(image.length, greaterThan(100));
       });
 
-      test('returns base64 SVG data URI for robot type', () {
+      test('returns base64 SVG data URI for medieval type', () {
         final image = FallbackContentProvider.getFallbackCharacterImage(
-          CharacterType.robot,
+          CharacterType.medieval,
           ['Gray', 'Orange'],
         );
 
@@ -198,7 +198,7 @@ void main() {
 
       test('handles single color', () {
         final image = FallbackContentProvider.getFallbackCharacterImage(
-          CharacterType.robot,
+          CharacterType.medieval,
           ['Green'],
         );
 

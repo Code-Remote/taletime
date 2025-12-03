@@ -93,12 +93,13 @@ class AppTheme {
 
       // Extensions
       extensions: [
+        colors, // Add AgeGroupColors as a theme extension
+        AppWidgetThemes.ageSelectorTheme(),
         AppWidgetThemes.storyPageTheme(ageGroup),
         AppWidgetThemes.characterSelectorTheme(ageGroup),
         AppWidgetThemes.choiceButtonTheme(ageGroup),
         AppWidgetThemes.loadingIndicatorTheme(ageGroup),
         AppWidgetThemes.storyTemplateTheme(ageGroup),
-        AppWidgetThemes.ageSelectorTheme(),
         AppWidgetThemes.menuButtonTheme(ageGroup),
         AppWidgetThemes.settingSelectorTheme(ageGroup),
         AppWidgetThemes.progressIndicatorTheme(ageGroup),

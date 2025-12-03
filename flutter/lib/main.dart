@@ -1,7 +1,9 @@
 
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:taletime/app/base_app.dart';
 import 'package:taletime/core/di/di_interface.dart';
 import 'package:taletime/core/di/di_registrar.dart';
@@ -33,6 +35,13 @@ Future<void> main()  async {
   // Initialize Firebase before dependency injection
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Initialize Firebase App Check
+  await FirebaseAppCheck.instance.activate(
+    // Use debug provider in debug mode, otherwise use platform-specific providers
+    androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+    appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
   );
 
   final di = await _initializeDependencies();

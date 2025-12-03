@@ -102,17 +102,17 @@ class AppWidgetThemes {
 
   // Age selector widget theme
   static AgeSelectorTheme ageSelectorTheme() {
-    return AgeSelectorTheme(
+    return const AgeSelectorTheme(
       youngChildColors: AppColors.youngChild,
       middleChildColors: AppColors.middleChild,
       olderChildColors: AppColors.olderChild,
       cardHeight: 150.0,
       iconSize: 64.0,
-      titleStyle: const TextStyle(
+      titleStyle: TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.bold,
       ),
-      subtitleStyle: const TextStyle(
+      subtitleStyle: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.normal,
       ),
@@ -184,15 +184,6 @@ class AppWidgetThemes {
 
 // Theme data classes for custom widgets
 class StoryPageTheme extends ThemeExtension<StoryPageTheme> {
-  final AgeGroup ageGroup;
-  final double imageHeight;
-  final double imageHeightExpanded;
-  final EdgeInsets textPadding;
-  final TextStyle textStyle;
-  final TextStyle pageIndicatorStyle;
-  final BoxDecoration textBalloonDecoration;
-  final Duration pageFlipDuration;
-  final Duration textRevealDuration;
 
   const StoryPageTheme({
     required this.ageGroup,
@@ -205,6 +196,15 @@ class StoryPageTheme extends ThemeExtension<StoryPageTheme> {
     required this.pageFlipDuration,
     required this.textRevealDuration,
   });
+  final AgeGroup ageGroup;
+  final double imageHeight;
+  final double imageHeightExpanded;
+  final EdgeInsets textPadding;
+  final TextStyle textStyle;
+  final TextStyle pageIndicatorStyle;
+  final BoxDecoration textBalloonDecoration;
+  final Duration pageFlipDuration;
+  final Duration textRevealDuration;
 
   @override
   ThemeExtension<StoryPageTheme> copyWith() => this;
@@ -214,13 +214,6 @@ class StoryPageTheme extends ThemeExtension<StoryPageTheme> {
 }
 
 class CharacterSelectorTheme extends ThemeExtension<CharacterSelectorTheme> {
-  final AgeGroup ageGroup;
-  final int gridCrossAxisCount;
-  final double gridAspectRatio;
-  final double gridSpacing;
-  final BoxDecoration Function(bool isSelected, String? characterType) characterCardDecoration;
-  final TextStyle nameTextStyle;
-  final Duration revealDuration;
 
   const CharacterSelectorTheme({
     required this.ageGroup,
@@ -231,6 +224,13 @@ class CharacterSelectorTheme extends ThemeExtension<CharacterSelectorTheme> {
     required this.nameTextStyle,
     required this.revealDuration,
   });
+  final AgeGroup ageGroup;
+  final int gridCrossAxisCount;
+  final double gridAspectRatio;
+  final double gridSpacing;
+  final BoxDecoration Function(bool isSelected, String? characterType) characterCardDecoration;
+  final TextStyle nameTextStyle;
+  final Duration revealDuration;
 
   @override
   ThemeExtension<CharacterSelectorTheme> copyWith() => this;
@@ -240,13 +240,6 @@ class CharacterSelectorTheme extends ThemeExtension<CharacterSelectorTheme> {
 }
 
 class ChoiceButtonTheme extends ThemeExtension<ChoiceButtonTheme> {
-  final AgeGroup ageGroup;
-  final double minHeight;
-  final TextStyle textStyle;
-  final double iconSize;
-  final BoxDecoration Function(bool isHovered) decoration;
-  final Color hoverColor;
-  final Color pressedColor;
 
   const ChoiceButtonTheme({
     required this.ageGroup,
@@ -257,6 +250,13 @@ class ChoiceButtonTheme extends ThemeExtension<ChoiceButtonTheme> {
     required this.hoverColor,
     required this.pressedColor,
   });
+  final AgeGroup ageGroup;
+  final double minHeight;
+  final TextStyle textStyle;
+  final double iconSize;
+  final BoxDecoration Function(bool isHovered) decoration;
+  final Color hoverColor;
+  final Color pressedColor;
 
   @override
   ThemeExtension<ChoiceButtonTheme> copyWith() => this;
@@ -266,13 +266,6 @@ class ChoiceButtonTheme extends ThemeExtension<ChoiceButtonTheme> {
 }
 
 class LoadingIndicatorTheme extends ThemeExtension<LoadingIndicatorTheme> {
-  final AgeGroup ageGroup;
-  final double size;
-  final Color color;
-  final Color secondaryColor;
-  final List<String> messages;
-  final TextStyle messageTextStyle;
-  final Duration animationDuration;
 
   const LoadingIndicatorTheme({
     required this.ageGroup,
@@ -283,6 +276,13 @@ class LoadingIndicatorTheme extends ThemeExtension<LoadingIndicatorTheme> {
     required this.messageTextStyle,
     required this.animationDuration,
   });
+  final AgeGroup ageGroup;
+  final double size;
+  final Color color;
+  final Color secondaryColor;
+  final List<String> messages;
+  final TextStyle messageTextStyle;
+  final Duration animationDuration;
 
   @override
   ThemeExtension<LoadingIndicatorTheme> copyWith() => this;
@@ -292,11 +292,6 @@ class LoadingIndicatorTheme extends ThemeExtension<LoadingIndicatorTheme> {
 }
 
 class StoryTemplateTheme extends ThemeExtension<StoryTemplateTheme> {
-  final AgeGroup ageGroup;
-  final TextStyle baseTextStyle;
-  final TextStyle keywordTextStyle;
-  final Color highlightColor;
-  final BoxDecoration selectionListDecoration;
 
   const StoryTemplateTheme({
     required this.ageGroup,
@@ -305,6 +300,11 @@ class StoryTemplateTheme extends ThemeExtension<StoryTemplateTheme> {
     required this.highlightColor,
     required this.selectionListDecoration,
   });
+  final AgeGroup ageGroup;
+  final TextStyle baseTextStyle;
+  final TextStyle keywordTextStyle;
+  final Color highlightColor;
+  final BoxDecoration selectionListDecoration;
 
   @override
   ThemeExtension<StoryTemplateTheme> copyWith() => this;
@@ -314,13 +314,6 @@ class StoryTemplateTheme extends ThemeExtension<StoryTemplateTheme> {
 }
 
 class AgeSelectorTheme extends ThemeExtension<AgeSelectorTheme> {
-  final AgeGroupColors youngChildColors;
-  final AgeGroupColors middleChildColors;
-  final AgeGroupColors olderChildColors;
-  final double cardHeight;
-  final double iconSize;
-  final TextStyle titleStyle;
-  final TextStyle subtitleStyle;
 
   const AgeSelectorTheme({
     required this.youngChildColors,
@@ -331,6 +324,13 @@ class AgeSelectorTheme extends ThemeExtension<AgeSelectorTheme> {
     required this.titleStyle,
     required this.subtitleStyle,
   });
+  final AgeGroupColors youngChildColors;
+  final AgeGroupColors middleChildColors;
+  final AgeGroupColors olderChildColors;
+  final double cardHeight;
+  final double iconSize;
+  final TextStyle titleStyle;
+  final TextStyle subtitleStyle;
 
   @override
   ThemeExtension<AgeSelectorTheme> copyWith() => this;
@@ -340,12 +340,6 @@ class AgeSelectorTheme extends ThemeExtension<AgeSelectorTheme> {
 }
 
 class MenuButtonTheme extends ThemeExtension<MenuButtonTheme> {
-  final AgeGroup ageGroup;
-  final double minHeight;
-  final double iconSize;
-  final TextStyle textStyle;
-  final BoxDecoration decoration;
-  final Duration animationDuration;
 
   const MenuButtonTheme({
     required this.ageGroup,
@@ -355,6 +349,12 @@ class MenuButtonTheme extends ThemeExtension<MenuButtonTheme> {
     required this.decoration,
     required this.animationDuration,
   });
+  final AgeGroup ageGroup;
+  final double minHeight;
+  final double iconSize;
+  final TextStyle textStyle;
+  final BoxDecoration decoration;
+  final Duration animationDuration;
 
   @override
   ThemeExtension<MenuButtonTheme> copyWith() => this;
@@ -364,11 +364,6 @@ class MenuButtonTheme extends ThemeExtension<MenuButtonTheme> {
 }
 
 class SettingSelectorTheme extends ThemeExtension<SettingSelectorTheme> {
-  final AgeGroup ageGroup;
-  final double cardSize;
-  final double iconSize;
-  final TextStyle labelStyle;
-  final BoxDecoration Function(bool isSelected, String? settingType) decoration;
 
   const SettingSelectorTheme({
     required this.ageGroup,
@@ -377,6 +372,11 @@ class SettingSelectorTheme extends ThemeExtension<SettingSelectorTheme> {
     required this.labelStyle,
     required this.decoration,
   });
+  final AgeGroup ageGroup;
+  final double cardSize;
+  final double iconSize;
+  final TextStyle labelStyle;
+  final BoxDecoration Function(bool isSelected, String? settingType) decoration;
 
   @override
   ThemeExtension<SettingSelectorTheme> copyWith() => this;
@@ -386,13 +386,6 @@ class SettingSelectorTheme extends ThemeExtension<SettingSelectorTheme> {
 }
 
 class ProgressIndicatorTheme extends ThemeExtension<ProgressIndicatorTheme> {
-  final AgeGroup ageGroup;
-  final double height;
-  final Color backgroundColor;
-  final Color valueColor;
-  final Color secondaryValueColor;
-  final BorderRadius borderRadius;
-  final TextStyle textStyle;
 
   const ProgressIndicatorTheme({
     required this.ageGroup,
@@ -403,6 +396,13 @@ class ProgressIndicatorTheme extends ThemeExtension<ProgressIndicatorTheme> {
     required this.borderRadius,
     required this.textStyle,
   });
+  final AgeGroup ageGroup;
+  final double height;
+  final Color backgroundColor;
+  final Color valueColor;
+  final Color secondaryValueColor;
+  final BorderRadius borderRadius;
+  final TextStyle textStyle;
 
   @override
   ThemeExtension<ProgressIndicatorTheme> copyWith() => this;
@@ -412,11 +412,6 @@ class ProgressIndicatorTheme extends ThemeExtension<ProgressIndicatorTheme> {
 }
 
 class CelebrationTheme extends ThemeExtension<CelebrationTheme> {
-  final AgeGroup ageGroup;
-  final Duration duration;
-  final List<Color> confettiColors;
-  final TextStyle messageTextStyle;
-  final double starSize;
 
   const CelebrationTheme({
     required this.ageGroup,
@@ -425,6 +420,11 @@ class CelebrationTheme extends ThemeExtension<CelebrationTheme> {
     required this.messageTextStyle,
     required this.starSize,
   });
+  final AgeGroup ageGroup;
+  final Duration duration;
+  final List<Color> confettiColors;
+  final TextStyle messageTextStyle;
+  final double starSize;
 
   @override
   ThemeExtension<CelebrationTheme> copyWith() => this;

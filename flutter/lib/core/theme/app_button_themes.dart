@@ -140,7 +140,7 @@ class AppButtonThemes {
     final borderRadius = _getBorderRadius(ageGroup) + 4;
 
     return ElevatedButton.styleFrom(
-      foregroundColor: colors.onPrimary,
+      foregroundColor: colors.onSecondary,
       backgroundColor: colors.secondary,
       shadowColor: colors.shadow,
       elevation: 10,

@@ -21,6 +21,7 @@ void main() {
 
   final testUser = UserEntity(
     id: 'test-id',
+    name: 'Test User',
     ageGroup: AgeGroup.middle,
     createdAt: DateTime.now(),
   );
@@ -48,7 +49,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(
-      const GetStorySettingsParams(ageGroup: AgeGroup.middle),
+      GetStorySettingsParams(ageGroup: AgeGroup.middle),
     );
   });
 
@@ -58,8 +59,6 @@ void main() {
 
     // Default mocks
     when(() => mockUserRepository.getCurrentUser())
-        .thenAnswer((_) => BehaviorSubject<UserEntity?>());
-    when(() => mockUserRepository.getUser())
         .thenAnswer((_) async => Result.success(testUser));
     when(() => mockGetStorySettings(any()))
         .thenAnswer((_) async => Result.success(testSettings));
@@ -99,7 +98,7 @@ void main() {
               .having((s) => s.availableSettings, 'availableSettings', hasLength(2)),
         ],
         verify: (_) {
-          verify(() => mockUserRepository.getUser()).called(greaterThanOrEqualTo(1));
+          verify(() => mockUserRepository.getCurrentUser()).called(greaterThanOrEqualTo(1));
           verify(() => mockGetStorySettings(any())).called(greaterThanOrEqualTo(1));
         },
       );
@@ -144,7 +143,7 @@ void main() {
       blocTest<SetupStorySettingCubit, SetupStorySettingState>(
         'emits error event when user repository fails',
         setUp: () {
-          when(() => mockUserRepository.getUser()).thenAnswer(
+          when(() => mockUserRepository.getCurrentUser()).thenAnswer(
             (_) async => Result.failure(
               AppException(message: 'Failed to get user'),
             ),
@@ -162,7 +161,7 @@ void main() {
               .having((s) => s.isLoading, 'isLoading', false),
         ],
         verify: (_) {
-          verify(() => mockUserRepository.getUser()).called(greaterThanOrEqualTo(1));
+          verify(() => mockUserRepository.getCurrentUser()).called(greaterThanOrEqualTo(1));
           verifyNever(() => mockGetStorySettings(any()));
         },
       );
@@ -172,10 +171,11 @@ void main() {
         setUp: () {
           final userWithoutAge = UserEntity(
             id: 'test-id',
+            name: 'Test User',
             ageGroup: null,
             createdAt: DateTime.now(),
           );
-          when(() => mockUserRepository.getUser())
+          when(() => mockUserRepository.getCurrentUser())
               .thenAnswer((_) async => Result.success(userWithoutAge));
         },
         build: () => SetupStorySettingCubit(
@@ -186,7 +186,7 @@ void main() {
         verify: (_) {
           // Should call with young age group as default
           verify(() => mockGetStorySettings(
-                const GetStorySettingsParams(ageGroup: AgeGroup.young),
+                GetStorySettingsParams(ageGroup: AgeGroup.young),
               )).called(greaterThanOrEqualTo(1));
         },
       );

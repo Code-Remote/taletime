@@ -6,7 +6,9 @@ import 'package:taletime/features/story/data/repositories/story_repository_impl.
 import 'package:taletime/features/story/domain/entities/story.dart';
 import 'package:taletime/features/story/domain/repositories/story_repository.dart';
 import 'package:taletime/features/story/domain/use_cases/generate_full_story.dart';
+import 'package:taletime/features/story/domain/use_cases/get_story_settings.dart';
 import 'package:taletime/features/story/presentation/story_cubit.dart';
+import 'package:taletime/features/story/presentation/setup_story_setting/setup_story_setting_cubit.dart';
 import 'package:taletime/features/story/presentation/setup_storyline/setup_storyline_cubit.dart';
 import 'package:taletime/features/story/presentation/story_tale/story_tale_cubit.dart';
 import 'package:taletime/features/story/presentation/story_end_share/story_end_share_cubit.dart';
@@ -57,9 +59,21 @@ class StoryDependencies extends PackageDependencies {
       () => GenerateFullStory(di()),
     );
 
+    di.registerFactory<GetStorySettings>(
+      () => GetStorySettings(di()),
+    );
+
     // Register cubit as factory (new instance per screen)
     di.registerFactory<StoryCubit>(
       () => StoryCubit(repository: di()),
+    );
+
+    // Register setup story setting cubit as factory
+    di.registerFactory<SetupStorySettingCubit>(
+      () => SetupStorySettingCubit(
+        getStorySettings: di(),
+        userRepository: di(),
+      ),
     );
 
     // Register setup storyline cubit as factory

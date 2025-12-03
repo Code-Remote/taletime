@@ -159,9 +159,9 @@ void main() {
 
       // Assert
       expect(types.contains(CharacterType.animal), true);
-      expect(types.contains(CharacterType.person), true);
+      expect(types.contains(CharacterType.fantasy), true);
       expect(types.contains(CharacterType.mythical), false, reason: 'Mythical too complex for young children');
-      expect(types.contains(CharacterType.robot), false);
+      expect(types.contains(CharacterType.medieval), false);
       expect(types.length, 2);
     });
 
@@ -174,9 +174,9 @@ void main() {
 
       // Assert
       expect(types.contains(CharacterType.animal), true);
-      expect(types.contains(CharacterType.person), true);
+      expect(types.contains(CharacterType.fantasy), true);
       expect(types.contains(CharacterType.mythical), true);
-      expect(types.contains(CharacterType.robot), false, reason: 'Robot not yet for middle age');
+      expect(types.contains(CharacterType.medieval), false, reason: 'Medieval not yet for middle age');
       expect(types.length, 3);
     });
 
@@ -189,9 +189,9 @@ void main() {
 
       // Assert
       expect(types.contains(CharacterType.animal), true);
-      expect(types.contains(CharacterType.person), true);
+      expect(types.contains(CharacterType.fantasy), true);
       expect(types.contains(CharacterType.mythical), true);
-      expect(types.contains(CharacterType.robot), true);
+      expect(types.contains(CharacterType.medieval), true);
       expect(types.length, 4);
     });
 
@@ -646,7 +646,7 @@ void main() {
       const ageGroup = AgeGroup.older;
       const context = StoryContext(
         characterName: 'Zara',
-        characterType: CharacterType.robot,
+        characterType: CharacterType.medieval,
         environment: StoryEnvironment.futuristicCity,
         theme: StoryTheme.mystery,
         currentPage: 6,

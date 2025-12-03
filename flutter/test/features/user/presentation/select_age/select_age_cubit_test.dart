@@ -2,7 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
-import 'package:taletime/core/result/result.dart';
+import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/core/theme/app_colors.dart';
 import 'package:taletime/features/user/domain/entities/user_entity.dart';
 import 'package:taletime/features/user/domain/repositories/user_repository.dart';
@@ -147,9 +147,9 @@ void main() {
       blocTest<SelectAgeCubit, SelectAgeState>(
         'emits state with selected age group for old',
         build: () => SelectAgeCubit(repository: mockUserRepository),
-        act: (cubit) => cubit.handleAgeGroupSelected(AgeGroup.old),
+        act: (cubit) => cubit.handleAgeGroupSelected(AgeGroup.older),
         expect: () => [
-          const SelectAgeState(selectedAgeGroup: AgeGroup.old),
+          const SelectAgeState(selectedAgeGroup: AgeGroup.older),
         ],
       );
 
@@ -158,11 +158,11 @@ void main() {
         build: () => SelectAgeCubit(repository: mockUserRepository),
         act: (cubit) {
           cubit.handleAgeGroupSelected(AgeGroup.young);
-          cubit.handleAgeGroupSelected(AgeGroup.old);
+          cubit.handleAgeGroupSelected(AgeGroup.older);
         },
         expect: () => [
           const SelectAgeState(selectedAgeGroup: AgeGroup.young),
-          const SelectAgeState(selectedAgeGroup: AgeGroup.old),
+          const SelectAgeState(selectedAgeGroup: AgeGroup.older),
         ],
       );
     });

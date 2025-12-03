@@ -8,6 +8,7 @@ import 'package:taletime/features/character/domain/repositories/character_reposi
 import 'package:taletime/features/character/domain/use_cases/get_trait_suggestions.dart';
 import 'package:taletime/features/character/domain/use_cases/get_color_suggestions.dart';
 import 'package:taletime/features/character/domain/use_cases/generate_character_names.dart';
+import 'package:taletime/features/character/domain/use_cases/generate_character_image.dart';
 
 part 'setup_character_state.dart';
 part 'setup_character_event.dart';
@@ -22,17 +23,39 @@ class SetupCharacterCubit extends Cubit<SetupCharacterState>
     required GetTraitSuggestions getTraitSuggestions,
     required GetColorSuggestions getColorSuggestions,
     required GenerateCharacterNames generateCharacterNames,
+    required GenerateCharacterImage generateCharacterImage,
   })  : _getTraitSuggestions = getTraitSuggestions,
         _getColorSuggestions = getColorSuggestions,
         _generateCharacterNames = generateCharacterNames,
+        _generateCharacterImage = generateCharacterImage,
         super(const SetupCharacterState());
 
   final GetTraitSuggestions _getTraitSuggestions;
   final GetColorSuggestions _getColorSuggestions;
   final GenerateCharacterNames _generateCharacterNames;
+  final GenerateCharacterImage _generateCharacterImage;
 
   Future<void> init() async {
     await loadColorSuggestions();
+    // Load traits for the default selected type (mythical)
+    if (state.selectedType != null) {
+      await _loadTraitsForType(state.selectedType!);
+    }
+  }
+
+  Future<void> _loadTraitsForType(CharacterType type) async {
+    safeEmit(state.copyWith(isLoading: true));
+
+    final result = await _getTraitSuggestions(GetTraitSuggestionsParams(type: type));
+
+    if (result.isSuccess) {
+      safeEmit(state.copyWith(
+        availableTraits: result.data!,
+        isLoading: false,
+      ));
+    } else {
+      safeEmit(state.copyWith(isLoading: false));
+    }
   }
 
   Future<void> loadColorSuggestions() async {
@@ -122,13 +145,49 @@ class SetupCharacterCubit extends Cubit<SetupCharacterState>
     safeEmit(state.copyWith(characterName: name));
   }
 
-  void handleGenerateHeroTap() {
-    if (state.canGenerate) {
+  Future<void> handleGenerateHeroTap() async {
+    if (!state.canGenerate) return;
+
+    safeEmit(state.copyWith(isGeneratingHero: true, clearHeroImage: true));
+
+    final character = CharacterEntity(
+      id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
+      name: state.characterName,
+      type: state.selectedType!,
+      traits: state.selectedTraits,
+      colorPreferences: state.selectedColors.isEmpty ? ['blue', 'green'] : state.selectedColors,
+    );
+
+    final result = await _generateCharacterImage(
+      GenerateCharacterImageParams(
+        character: character,
+        isReference: true,
+      ),
+    );
+
+    if (result.isSuccess) {
+      safeEmit(state.copyWith(
+        isGeneratingHero: false,
+        generatedHeroImage: result.data,
+      ));
+    } else {
+      safeEmit(state.copyWith(isGeneratingHero: false));
+      safeEmitPresentation(SetupCharacterErrorEvent(result.exception!));
+    }
+  }
+
+  void handleRegenerateHeroTap() {
+    handleGenerateHeroTap();
+  }
+
+  void handleConfirmHeroTap() {
+    if (state.hasGeneratedHero) {
       safeEmitPresentation(NavigateToSelectCharacter(
         characterName: state.characterName,
         characterType: state.selectedType!,
         traits: state.selectedTraits,
         colors: state.selectedColors.isEmpty ? ['blue', 'green'] : state.selectedColors,
+        heroImage: state.generatedHeroImage,
       ));
     }
   }

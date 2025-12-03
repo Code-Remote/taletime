@@ -76,6 +76,7 @@ class CharacterDependencies extends PackageDependencies {
         getTraitSuggestions: di(),
         getColorSuggestions: di(),
         generateCharacterNames: di(),
+        generateCharacterImage: di(),
       ),
     );
 

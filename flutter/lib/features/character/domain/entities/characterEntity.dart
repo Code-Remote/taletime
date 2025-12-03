@@ -1,14 +1,15 @@
 import 'package:equatable/equatable.dart';
 
 enum CharacterType {
-  animal('Animal', '🦁'),
-  mythical('Mythical', '🐉'),
-  person('Person', '👤'),
-  robot('Robot', '🤖');
+  animal('Animal', '🦁', 'assets/sampe_characters/lion.jpeg'),
+  fantasy('Fantasy', '🐉', 'assets/sampe_characters/dragon.jpeg'),
+  mythical('Mythical', '🧙', 'assets/sampe_characters/wizard.jpeg'),
+  medieval('Medieval', '🏴‍☠️', 'assets/sampe_characters/pirate.jpeg');
 
-  const CharacterType(this.label, this.emoji);
+  const CharacterType(this.label, this.emoji, this.imagePath);
   final String label;
   final String emoji;
+  final String imagePath;
 }
 
 class CharacterEntity extends Equatable {

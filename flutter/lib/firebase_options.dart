@@ -72,4 +72,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'code-remote-sample.firebasestorage.app',
     iosBundleId: 'com.coderemote.base.flutterCodeRemoteBase',
   );
+
 }

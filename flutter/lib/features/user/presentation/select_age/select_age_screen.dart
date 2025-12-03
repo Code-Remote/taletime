@@ -70,67 +70,98 @@ class _SelectAgeScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: AppSpacing.xl),
-                          // Age selection buttons
+                          // Age selection buttons with fade gradient
                           Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            child: Stack(
                               children: [
-                                _AgeSelectionButton(
-                                  ageGroup: AgeGroup.young,
-                                  isSelected: state.selectedAgeGroup == AgeGroup.young,
-                                  onTap: () => context
-                                      .read<SelectAgeCubit>()
-                                      .handleAgeGroupSelected(AgeGroup.young),
+                                // Scrollable age buttons
+                                SingleChildScrollView(
+                                  padding: EdgeInsets.only(
+                                    bottom: state.selectedAgeGroup != null ? 120 : 0,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      _AgeSelectionButton(
+                                        ageGroup: AgeGroup.young,
+                                        isSelected: state.selectedAgeGroup == AgeGroup.young,
+                                        onTap: () => context
+                                            .read<SelectAgeCubit>()
+                                            .handleAgeGroupSelected(AgeGroup.young),
+                                      ),
+                                      const SizedBox(height: AppSpacing.lg),
+                                      _AgeSelectionButton(
+                                        ageGroup: AgeGroup.middle,
+                                        isSelected: state.selectedAgeGroup == AgeGroup.middle,
+                                        onTap: () => context
+                                            .read<SelectAgeCubit>()
+                                            .handleAgeGroupSelected(AgeGroup.middle),
+                                      ),
+                                      const SizedBox(height: AppSpacing.lg),
+                                      _AgeSelectionButton(
+                                        ageGroup: AgeGroup.older,
+                                        isSelected: state.selectedAgeGroup == AgeGroup.older,
+                                        onTap: () => context
+                                            .read<SelectAgeCubit>()
+                                            .handleAgeGroupSelected(AgeGroup.older),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(height: AppSpacing.lg),
-                                _AgeSelectionButton(
-                                  ageGroup: AgeGroup.middle,
-                                  isSelected: state.selectedAgeGroup == AgeGroup.middle,
-                                  onTap: () => context
-                                      .read<SelectAgeCubit>()
-                                      .handleAgeGroupSelected(AgeGroup.middle),
-                                ),
-                                const SizedBox(height: AppSpacing.lg),
-                                _AgeSelectionButton(
-                                  ageGroup: AgeGroup.older,
-                                  isSelected: state.selectedAgeGroup == AgeGroup.older,
-                                  onTap: () => context
-                                      .read<SelectAgeCubit>()
-                                      .handleAgeGroupSelected(AgeGroup.older),
-                                ),
+                                // Gradient overlay and button
+                                if (state.selectedAgeGroup != null)
+                                  Positioned(
+                                    bottom: 0,
+                                    left: 0,
+                                    right: 0,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            theme.colorScheme.background.withOpacity(0.0),
+                                            theme.colorScheme.background.withOpacity(0.8),
+                                            theme.colorScheme.background,
+                                          ],
+                                          stops: const [0.0, 0.5, 1.0],
+                                        ),
+                                      ),
+                                      padding: const EdgeInsets.only(
+                                        top: AppSpacing.xxl,
+                                        bottom: AppSpacing.xl,
+                                      ),
+                                      child: FilledButton.icon(
+                                        onPressed: state.isSaving
+                                            ? null
+                                            : () => context
+                                                .read<SelectAgeCubit>()
+                                                .handleContinueTap(),
+                                        icon: state.isSaving
+                                            ? const SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.white,
+                                                ),
+                                              )
+                                            : const Icon(Icons.arrow_forward_rounded),
+                                        label: Text(
+                                          state.isSaving ? 'Saving...' : "Let's Start!",
+                                          style: const TextStyle(fontSize: 18),
+                                        ),
+                                        style: FilledButton.styleFrom(
+                                          minimumSize: const Size(double.infinity, 56),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(28),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
-                          // Continue button
-                          if (state.selectedAgeGroup != null)
-                            FilledButton.icon(
-                              onPressed: state.isSaving
-                                  ? null
-                                  : () => context
-                                      .read<SelectAgeCubit>()
-                                      .handleContinueTap(),
-                              icon: state.isSaving
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(Icons.arrow_forward_rounded),
-                              label: Text(
-                                state.isSaving ? 'Saving...' : "Let's Start!",
-                                style: const TextStyle(fontSize: 18),
-                              ),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 56),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(28),
-                                ),
-                              ),
-                            ),
-                          const SizedBox(height: AppSpacing.xl),
                         ],
                       ),
                     ),

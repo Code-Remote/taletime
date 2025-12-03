@@ -2,7 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:taletime/core/exceptions/app_exception.dart';
-import 'package:taletime/core/result/result.dart';
+import 'package:taletime/core/utils/result.dart';
 import 'package:taletime/features/character/domain/entities/characterEntity.dart';
 import 'package:taletime/features/character/domain/use_cases/generate_character_names.dart';
 import 'package:taletime/features/character/domain/use_cases/get_color_suggestions.dart';
@@ -148,7 +148,7 @@ void main() {
           getColorSuggestions: mockGetColorSuggestions,
           generateCharacterNames: mockGenerateCharacterNames,
         ),
-        act: (cubit) => cubit.handleCharacterTypeSelection(CharacterType.person),
+        act: (cubit) => cubit.handleCharacterTypeSelection(CharacterType.medieval),
         expect: () => [
           isA<SetupCharacterState>().having((s) => s.isLoading, 'isLoading', true),
           isA<SetupCharacterState>().having((s) => s.isLoading, 'isLoading', false),
